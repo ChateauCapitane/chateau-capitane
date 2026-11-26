@@ -40,7 +40,7 @@ export default async function ContentPage({ searchParams }: PageProps<"/[lang]/a
   const draft = state.draft;
   const live = state.publishedId;
   const publication = state.publications[0];
-  const message = typeof notice === "string" ? notices[notice] : undefined;
+  const message = typeof notice === "string" && Object.hasOwn(notices, notice) ? notices[notice] : undefined;
   const sections = [
     { slug: "hours", label: "Hours, lunch special and dining policies" },
     ...document.menuCategories.map((category) => ({ slug: `menu-${category.id}`, label: `Menu: ${category.name}` })),

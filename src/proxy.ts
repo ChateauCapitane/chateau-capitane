@@ -29,6 +29,9 @@ export function proxy(request: NextRequest) {
     }
   }
 
+  // ADR-0007: the host split above runs on dotted paths too; public files (/photos/a.jpg) are served as they are.
+  if (pathname.includes(".")) return NextResponse.next();
+
   if (pathname === "/ru" || pathname.startsWith("/ru/")) return NextResponse.next();
 
   if (pathname === "/en" || pathname.startsWith("/en/")) {
@@ -41,6 +44,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except API routes, Next internals, public media, metadata files and anything with a file extension.
-  matcher: ["/((?!api|_next|media|icon\\.svg|apple-icon|opengraph-image|robots\\.txt|sitemap\\.xml|.*\\..*).*)"],
+  // Everything except API routes, Next internals, public media, metadata files. Dotted paths are handled in proxy() (ADR-0007).
+  matcher: ["/((?!api|_next|media|icon\\.svg|apple-icon|opengraph-image|robots\\.txt|sitemap\\.xml).*)"],
 };

@@ -9,7 +9,7 @@ import ts from "typescript";
 function load(path, imports = {}, globals = {}) {
   const { outputText } = ts.transpileModule(readFileSync(path, "utf8"), {
     fileName: path,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } });
   const context = { exports: {}, URL, Response, Request, Headers, console, ...globals,
     require: (name) => { assert.ok(Object.hasOwn(imports, name), `Unexpected dependency: ${name}`); return imports[name]; } };
   new Script(outputText, { filename: path }).runInNewContext(context);
@@ -134,6 +134,14 @@ test("refresh GET off the staff host: notFound, no session touched", async () =>
   assert.deepEqual(await run("?end=1", "same-origin", "www.example.test"), { to: "notFound", calls: [] });
   assert.deepEqual(await run("?end=1", "same-origin", "admin.example.test"), { to: "/admin/login?reason=signed-out", calls: ["end"] });
 });
+test("proxy: the host split covers dotted paths, public files are never rewritten (ADR-0007)", () => {
+  const go = proxy({ ADMIN_HOST: "admin.test" });
+  assert.deepEqual(go("admin.test", "/ru/x.y"), { kind: "redirect", to: "https://www.example.test/ru/x.y", status: 307 });
+  assert.deepEqual(go("admin.test", "/admin/login"), { kind: "rewrite", to: "/en/admin/login" });
+  assert.deepEqual(go("www.test", "/photos/a.jpg"), { kind: "next" });
+  assert.equal(go("www.test", "/admin/x.y").status, 404);
+  assert.deepEqual(proxy({})("localhost:3000", "/photos/a.jpg"), { kind: "next" });
+});
 test("proxy without ADMIN_HOST: one host serves both, as before", () => {
   for (const env of [{}, { ADMIN_HOST: "  " }]) {
     const go = proxy(env);
@@ -163,4 +171,14 @@ test("headers: hardening on every route, a script CSP and no-store on /admin, ev
   const development = await headersFor("development");
   const devCsp = value(development.find((rule) => rule.source === "/admin/:path*").headers, "Content-Security-Policy");
   assert.match(devCsp, /script-src 'self' 'unsafe-inline' 'unsafe-eval';/);
+});
+
+// --- audit L1: prototype property names are plain text, not table hits ---
+test("translateContent: 'constructor' and other prototype names stay as typed", () => {
+  const { translateContent } = load("src/lib/i18n/dictionary.ts", { "@/lib/i18n/content-ru": { contentRu: { Oysters: "Устрицы" } },
+    "@/lib/i18n/en": { en: {} }, "@/lib/i18n/ru": { ru: {} } });
+  assert.equal(translateContent("ru", "constructor"), "constructor");
+  assert.equal(translateContent("ru", "__proto__"), "__proto__");
+  assert.equal(translateContent("ru", "Oysters"), "Устрицы");
+  assert.equal(translateContent("en", "constructor"), "constructor");
 });

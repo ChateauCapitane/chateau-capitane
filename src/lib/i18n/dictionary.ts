@@ -11,5 +11,5 @@ export function getDictionary(locale: Locale): Dictionary {
 
 /** Menu, banquet and gallery text in the page's language; text with no translation stays in English. */
 export function translateContent(locale: Locale, text: string): string {
-  return locale === "ru" ? (contentRu[text] ?? text) : text;
+  return locale === "ru" ? (Object.hasOwn(contentRu, text) ? contentRu[text] : text) : text;
 }
