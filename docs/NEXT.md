@@ -1,37 +1,38 @@
 # NEXT: read this first, then AGENTS.md
 
 Rewrite, do not append. Under 40 lines; history is in git. No merge or push status here (AGENTS.md, Working with Anthony).
-**Updated:** 2026-11-16. Branch `feat/calls-only` removes the guest inquiry system (ADR-0006): guests only call or
-book on OpenTable. Four sessions (`.claude/rules/team-roles.md`); this stretch used `herdr chateau scout` and
-`herdr chateau builder` (names from ListAgents). **Return gate: away** (`docs/manual-checks.md`).
+**Updated:** 2026-11-25. Branch `fix/site-domain` (worktree `C:\LocalClaude\chateau-domain`): the site moves to
+`www.chateaucapitaine.com` and the staff-host gap from the pre-launch audit is closed (ADR-0007). **Return gate: away**.
 
 ## On this branch
-- Gone: the contact form, `/api/contact`, the staff inbox, the inquiry email cron and worker, the Resend webhook,
-  dev dependency `svix`. Private Events package buttons are now Call buttons; contact copy says book or call (EN+RU).
-- Migration `202611160001_remove_inquiries.sql` drops the inquiry tables and functions and redefines `ops_snapshot`,
-  `run_retention` and `staff_click_summary`. Staff access, content, click counts and security stay.
-- Resend stays only for security alert emails (`CONTACT_FROM_EMAIL` keeps its name).
-- Contact page: the Visit panel is full width, info left and map right from 768px.
-- Docs: README, AGENTS.md, technical, vision, privacy notice facts, release checklist, operations, incident
-  response, staff guide, supabase/README; `docs/backend.md` marked superseded.
+- `site.url` is `https://www.chateaucapitaine.com` (canonical, sitemap, robots, OG, structured data, staff redirect).
+- ADR-0007: the proxy's ADR-0005 host split now runs on paths with a dot too, so the public layout and inkind.js
+  can't load on the staff host. Public pages stay static.
+- Sign-in, content and security notice lookups and `translateContent` ignore inherited names (`?reason=constructor`
+  gave a 500).
+- Docs: the 2026-11-20 status of NEXT, BACKLOG, release checklist and log (were uncommitted in the main tree), plus today.
+
+## What exists (checked 2026-11-20 and 2026-11-25)
+- GitHub `ChateauCapitane/chateau-capitane`, CI green. Vercel team ChateauCapitaine (Pro, 2 seats, $40/month) in
+  Chrome profile `claudesosn08`, project `chateau-capitane`; pushes to `main` deploy production.
+- Supabase org ChateauCapitaine (Free, no backups), project `chateau-capitaine`, us-east-1, 2 Auth users.
+- Domain `chateaucapitaine.com` bought 2026-11-25 on Cloudflare (Anthony's personal account).
 
 ## Next, in order
-1. Apply the owner answers in BACKLOG, then the UI audit fixes (H1 320px overflow and RU menu button first).
-   Anthony's answers live in the [launch roadmap](https://claude.ai/artifact/2knxWr3TM1zwZEfhbmiHiJ); read it with
-   ArtifactData (`answers`, `progress/ticks`).
-2. SEC-09 privacy notice: agents draft from `docs/privacy-notice-facts.md` (now no forms), owner approves.
-3. B12 staging and release ([release checklist](release-checklist.md)). Anthony has Supabase, Vercel and GitHub
-   open in Claude in Chrome. The new domain `chateaucapitaine.com` is still to be bought (BACKLOG, Domain); its
-   domain host is needed before launch, not before staging.
+1. Claude in Chrome connects www (main), apex (redirect to www) and admin in Vercel with DNS-only Cloudflare
+   records, sets `ADMIN_HOST=admin.chateaucapitaine.com`, Supabase Site URL `https://admin.chateaucapitaine.com`.
+2. Anthony runs `/api/health?ready=1` with HEALTH_TOKEN: no `staff_host_unset`, no `security_detection_stale`.
+   Then staff sign-in, a publish and a photo upload on `admin.chateaucapitaine.com`.
+3. SEC-09 privacy notice (legal launch item), owner answers in BACKLOG, UI audit fixes.
+4. Resend alerts to Anthony, uptime monitor, `RETENTION_ENABLED=1` a week after launch.
 
 ## Workflow
-- Gates: `npm run gate -- verify build db` (space-separated). UI: Playwright MCP at 375/768/1280, EN and `/ru`.
-- Windows: `npm.cmd` / `npx.cmd` when PowerShell blocks the `.ps1` wrappers. No `python` on this machine.
-- The scout reads the shared working tree: an uncommitted change looks like existing code. Check with `git grep … HEAD`.
-- Builder handoffs can claim an edit that did not apply (2026-11-14): grep for the call before accepting.
-- The builder's session cannot read `.env*` files (correct); env-example edits go to Anthony.
+- Gates: `npm run gate -- verify build db`. UI: Playwright MCP at 375/768/1280, EN and `/ru`.
+- Windows: `npm.cmd` / `npx.cmd`. No `python`. Claude in Chrome: the `claudesosn08` profile.
+- The main tree holds uncommitted UI Builder work on `ui/U1-staff-dashboard` (staff dashboard, `docs/staff-guide.md`).
+- Builder handoffs can claim an edit that did not apply (2026-11-14): grep for it before accepting.
+- Migrations on the hosted project are applied by hand in the SQL editor, in name order.
 
 ## Known, not fixed
-- Every deferred item, risk and open decision is in `docs/BACKLOG.md` (calls-only leftovers listed there).
-- Lint has 1 known warning (`src/app/apple-icon.tsx:16`); it does not fail the gate.
-- Never exercised: real Supabase gateway/Auth, live Resend alert email, Vercel cron, GitHub CI, served headers.
+- Every deferred item, risk and open decision is in `docs/BACKLOG.md`.
+- Never exercised: live Resend alert email, staff flows on the hosted site.

@@ -10,6 +10,25 @@ own thinking (resume, interviews). The rules for each entry:
 Newest first. Written by the planner at every READY TO SHIP and whenever Anthony gives a new report or decision.
 Earlier history (B01-B12, SEO, Russian version) is in git (`git log -p -- next.md`) and was not backfilled.
 
+## 2026-11-25: domain bought, full pre-launch verification
+- **What he did:** bought `chateaucapitaine.com` on Cloudflare, choosing the cheapest registrar over buying in Vercel.
+- **His thinking:** before going live he asked for a full verification of the app: safety, the laws a restaurant site
+  falls under, and whether the backend is ready to deploy. He approved fixing the one blocking gap before staff use
+  the site.
+- **Result (agents):** security audit (FAIL, one real gap: the public layout and inkind.js could load on the staff
+  address through a dotted path), readiness review (ready with concerns), axe accessibility scan (0 violations on 11
+  pages). Fixed on `fix/site-domain` with ADR-0007; code and security reviews PASS. Privacy notice and Supabase
+  backups remain open.
+
+## 2026-11-20: launch accounts checked, no separate staging
+- **What he had done:** set up the Château Capitaine Vercel team on Pro, the Supabase project with every table and
+  one staff member, and the five Production secrets, in a separate Chrome profile from his personal accounts.
+- **His thinking:** he corrected the agents twice: the hosting was already on Pro, and the work belonged on the
+  Château account, not his personal one. He kept Supabase on Free because the site stores little data, and approved
+  using the existing setup as the pre-launch site instead of a second staging copy.
+- **Result (agents):** inspected GitHub, Vercel and Supabase read-only, ran the outside checks on the live site
+  (all passed; one wrong claim, that Vercel was not linked to GitHub, came from a stale dashboard tip and was corrected), recorded the state in the release checklist, NEXT and BACKLOG. No code change.
+
 ## 2026-11-16: security alerts come to him
 - **His thinking:** every security alert should go directly to him, not to the owner.
 - **Result:** `SECURITY_ALERT_EMAIL` is set to his address at release (no code change); release checklist, README
