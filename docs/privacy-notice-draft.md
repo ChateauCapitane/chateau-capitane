@@ -26,10 +26,13 @@ OpenTable; to reach us you call. We do not ask for your name, email, phone numbe
 **Anonymous tap counts.** When you tap "Book now" or a "Call" button, we add one to a daily count for that button and
 the page's language (English or Russian). The count holds no information about you or your device.
 
-**Security records.** To stop spam and attacks, our server turns your network (IP) address into a scrambled code
-that cannot be turned back into the address. We keep that code for up to about 15 minutes to limit repeated requests, and
-with security event records for up to 30 days. If a network is blocked for abuse, the block record is kept for up to
-12 months. We never store your IP address itself in these records.
+**Security records.** To stop spam and attacks, our server turns your network (IP) address into a code made with a
+secret key, and stores the code instead of the address. The code can't be read back as an address, but someone holding
+the key could check whether a known address matches it, so the key stays on our server. We keep the code for up to
+about 15 minutes to limit repeated requests, and with security event counts for up to 30 days. If the code is part of
+a security incident, that record is kept while the incident is open and for up to 12 months after it is closed. If a
+network is blocked for abuse, the block record is kept for up to 12 months. We never store your IP address itself in
+these records.
 
 **Technical data handled by our hosting provider.** Like every website, our host (Vercel) receives the technical
 details your browser sends, such as your IP address, browser type and the page requested, in order to deliver the
@@ -57,7 +60,7 @@ call and booking links work without them.
 
 ## How we use information
 
-We use the tap counts to see which pages lead to bookings and calls, and the security records to keep the website
+We use the tap counts to see how often guests tap Book now and Call, by day and language, and the security records to keep the website
 safe and available. We do not sell personal information, we do not share it for targeted advertising, and we do not
 disclose it to other companies for their own direct marketing.
 
