@@ -16,3 +16,4 @@ Older decisions made before this folder existed live in `docs/plans/` (for examp
 - [ADR-0004. Security monitoring, incident records and owner-approved response](ADR-0004-security-monitoring-and-response.md)
 - [ADR-0005. Security headers, staff-area isolation and a separate monitoring token](ADR-0005-security-headers-and-admin-isolation.md)
 - [ADR-0006. Calls and OpenTable only: remove the guest inquiry system](ADR-0006-calls-and-opentable-only.md)
+- [ADR-0008. On-page content editing for staff](ADR-0008-on-page-content-editing.md)
