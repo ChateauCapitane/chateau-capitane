@@ -35,7 +35,7 @@ The staff pages are English only and are hidden from search engines.
 
 Open **Website content** from the dashboard. Every change is a **draft** first; guests see nothing until you publish.
 
-**The routine:** choose a section under **Edit** → change it → save → **Preview draft** → **Publish draft**. The
+**The routine:** click a tile under **Menu and hours**, **Banquet packages** or **Gallery** → change it → save → **Preview draft** → **Publish draft**. The
 website shows the new version from the next page load.
 
 | To change | Section to open | What you can do |
@@ -49,8 +49,9 @@ website shows the new version from the next page load.
 it looks sharp. The website resizes and crops it to the slot's shape for you. Use real photos of the restaurant only.
 iPhone photos work when uploaded from the phone. Removed photos can take about 2 hours to disappear everywhere.
 
-**Made a mistake?** Under **Versions** every saved version is listed. **Preview** looks at it, **Publish** puts it back
-on the website at once, and **Copy to draft** starts editing from it.
+**Made a mistake?** Click **Undo last publish** at the top of Website content: the version that was on the website
+before goes back at once. For an older one, look under **Versions** (the live one has a gold border): **Preview**
+looks at it, **Put on website** puts it back at once, and **Edit from this version** starts a new draft from it.
 
 ## 4. What staff cannot change (ask the developer)
 

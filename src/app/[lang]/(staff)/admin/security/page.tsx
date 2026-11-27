@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { changeStatus, lift, takeAction } from "@/app/[lang]/(staff)/admin/security/actions";
+import { BackLink, Chip, Icon, Notice } from "@/components/admin/admin-ui";
 import { PageHeader } from "@/components/ui/page-header";
-import { linkClasses } from "@/components/ui/styles";
+import { smallButtonClasses } from "@/components/ui/styles";
 import { requireStaff } from "@/lib/server/auth/session";
 import { getPersistenceConfiguration } from "@/lib/server/inquiries/persistence";
 import { formatTime } from "@/lib/server/format-time";
@@ -10,9 +10,8 @@ import { readIncidentsAsOwner, STATUSES, type IncidentRecord } from "@/lib/serve
 import { actionsDisabled } from "@/lib/server/security/record";
 import { RULES, type RuleName } from "@/lib/server/security/rules";
 
-const headingClasses = "font-serif text-3xl text-ivory";
-const smallButton = "min-h-11 border border-gold/60 px-4 text-sm text-ivory hover:border-gold hover:text-gold-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 const field = "min-h-11 border border-ivory/30 bg-transparent px-3 text-sm text-ivory";
+const termClasses = "text-xs font-semibold uppercase tracking-caps text-ivory-muted";
 
 const notices: Record<string, string> = {
   created: "Done. It stays in force until the time shown, or until you lift it.",
@@ -33,6 +32,7 @@ const notices: Record<string, string> = {
   "refused-too_many_blocks": "Twenty blocks are already active. Lift one first.",
   "refused-rate_limited": "Twenty actions were taken in the last hour. Try again later.",
 };
+const okNotices = new Set(["created", "lifted", "updated"]);
 
 const label = (value: string) => value.replaceAll("_", " ");
 const active = (a: IncidentRecord["actions"][number]) => a.outcome === "active";
@@ -42,34 +42,44 @@ function Incident({ incident }: { incident: IncidentRecord }) {
   const live = incident.status === "open" || incident.status === "investigating" || incident.status === "contained";
   const blockable = live && (rule.actions as readonly string[]).includes("block_subject") && incident.subject !== "-";
   return (
-    <li className="border-b border-ivory/15 py-6">
-      <h3 className="font-serif text-2xl text-ivory">{incident.id}{incident.test ? " (test)" : ""}</h3>
-      <p className="mt-1 text-sm text-ivory-muted">
-        {label(incident.rule)} · {incident.severity} severity · {label(incident.status)} · {incident.environment}
-      </p>
-      <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
-        <dt className="text-xs font-semibold uppercase tracking-caps text-ivory-muted">First and last seen</dt>
+    <li className={`grid gap-4 bg-ink-800 p-5 sm:p-6 ${live ? "border-l-2 border-gold" : ""}`}>
+      <div className="grid gap-2">
+        <h3 className="flex items-center gap-2 font-serif text-2xl text-ivory">
+          <Icon name={live ? "alert" : "check"} className="size-5 text-gold" />{incident.id}{incident.test ? " (test)" : ""}
+        </h3>
+        <p className="flex flex-wrap gap-2">
+          <Chip tone={live ? "live" : "muted"}>{label(incident.status)}</Chip>
+          <Chip tone="draft">{incident.severity} severity</Chip>
+          <Chip tone="muted">{label(incident.rule)}</Chip>
+          <Chip tone="muted">{incident.environment}</Chip>
+        </p>
+      </div>
+      <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
+        <dt className={termClasses}>First and last seen</dt>
         <dd className="text-ivory">{formatTime(incident.first_seen)} to {formatTime(incident.last_seen)}</dd>
-        <dt className="text-xs font-semibold uppercase tracking-caps text-ivory-muted">Counts</dt>
+        <dt className={termClasses}>Counts</dt>
         <dd className="text-ivory">{Object.entries(incident.evidence.counts).map(([code, n]) => `${label(code)}: ${n}`).join(", ") || "none"}
           {" "}(last {incident.evidence.window_minutes} minutes at its peak)</dd>
-        <dt className="text-xs font-semibold uppercase tracking-caps text-ivory-muted">Network</dt>
+        <dt className={termClasses}>Network</dt>
         <dd className="text-ivory">{incident.subject === "-" ? "Not tied to one network" : `Network ${incident.subject.slice(0, 8)}`}</dd>
-        <dt className="text-xs font-semibold uppercase tracking-caps text-ivory-muted">What it may be</dt>
+        <dt className={termClasses}>What it may be</dt>
         <dd className="text-ivory">{incident.technique}. {incident.uncertainty}</dd>
-        <dt className="text-xs font-semibold uppercase tracking-caps text-ivory-muted">What to check</dt>
+        <dt className={termClasses}>What to check</dt>
         <dd className="text-ivory">{incident.investigation.join("; ")}</dd>
       </dl>
 
       {incident.actions.length ? (
-        <ul className="mt-4 grid gap-2 text-sm">
+        <ul className="grid gap-2 text-sm">
           {incident.actions.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-ivory">
+              <Icon name="block" className="size-4 text-gold" />
               <span>{label(a.kind)} until {formatTime(a.expires_at)} ({a.outcome})</span>
               {active(a) ? (
                 <form action={lift}>
                   <input type="hidden" name="action" value={a.id} />
-                  <button type="submit" className={smallButton} aria-label={`Lift ${label(a.kind)} on ${incident.id}`}>Lift</button>
+                  <button type="submit" className={smallButtonClasses} aria-label={`Lift ${label(a.kind)} on ${incident.id}`}>
+                    <Icon name="undo" className="size-4" />Lift
+                  </button>
                 </form>
               ) : null}
             </li>
@@ -77,7 +87,7 @@ function Incident({ incident }: { incident: IncidentRecord }) {
         </ul>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap items-end gap-4">
+      <div className="flex flex-wrap items-end gap-4 border-t border-ivory/15 pt-4">
         {blockable ? (
           <form action={takeAction} className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="kind" value="block_subject" />
@@ -86,7 +96,7 @@ function Incident({ incident }: { incident: IncidentRecord }) {
             <label className="grid gap-1 text-xs text-ivory-muted">Hours (1 to 24)
               <input type="number" name="hours" min={1} max={24} defaultValue={1} className={`${field} w-24`} />
             </label>
-            <button type="submit" className={smallButton}>Block this network</button>
+            <button type="submit" className={smallButtonClasses}><Icon name="block" className="size-4" />Block this network</button>
           </form>
         ) : null}
         <form action={changeStatus} className="flex flex-wrap items-end gap-3">
@@ -96,7 +106,7 @@ function Incident({ incident }: { incident: IncidentRecord }) {
               {STATUSES.map((status) => <option key={status} value={status} className="bg-black">{label(status)}</option>)}
             </select>
           </label>
-          <button type="submit" className={smallButton}>Save status</button>
+          <button type="submit" className={smallButtonClasses}><Icon name="check" className="size-4" />Save status</button>
         </form>
       </div>
     </li>
@@ -111,26 +121,30 @@ export default async function SecurityPage({ searchParams }: PageProps<"/[lang]/
   const configuration = getPersistenceConfiguration();
   const incidents = configuration ? await readIncidentsAsOwner(configuration, staff, 50) : undefined;
   const message = typeof notice === "string" ? notices[notice] : undefined;
-  const back = <p className="mt-6 text-sm"><Link href="/admin" className={linkClasses}>Back to dashboard</Link></p>;
   return (
     <>
-      <PageHeader eyebrow="Staff" title="Security"
-        intro="Signs of attacks on the website, grouped by what they look like. You can block one network or pause the contact form for a short time; both end by themselves." />
-      {back}
-      <p role="status" className="mt-6 min-h-6 text-sm text-gold-bright">{message}</p>
+      <PageHeader eyebrow="Staff" title="Security" />
+      <div className="mt-6"><BackLink href="/admin">Dashboard</BackLink></div>
+      <p className="mt-4 max-w-2xl text-sm text-ivory-muted">Signs of attacks on the website. A block on one network ends by itself.</p>
+      <Notice message={message} ok={typeof notice === "string" && okNotices.has(notice)} className="mt-4" />
       {actionsDisabled() ? (
-        <p role="alert" className="mt-2 max-w-3xl text-sm text-ivory">
-          The emergency stop is on: no block or pause applies right now, and new ones are refused.
+        <p role="alert" className="mt-2 flex max-w-3xl items-start gap-2 border border-gold p-4 text-sm text-ivory">
+          <Icon name="alert" className="size-5 text-gold" />
+          The emergency stop is on: no block applies right now, and new ones are refused.
         </p>
       ) : null}
-      <section aria-labelledby="incidents" className="mt-6 max-w-4xl">
-        <h2 id="incidents" className={headingClasses}>Incidents</h2>
+      <section aria-labelledby="incidents" className="mt-8 max-w-4xl">
+        <h2 id="incidents" className="flex items-center gap-3 font-serif text-3xl text-ivory">
+          <Icon name="shield" className="size-6 text-gold" />Incidents
+        </h2>
         {!incidents ? (
-          <p role="alert" className="mt-4 text-ivory-muted">Incidents are unavailable right now. Please try again shortly.</p>
+          <p role="alert" className="mt-4 flex items-center gap-2 text-ivory-muted">
+            <Icon name="alert" className="size-5 text-gold" />Incidents are unavailable right now. Please try again shortly.
+          </p>
         ) : incidents.length === 0 ? (
-          <p className="mt-4 text-ivory-muted">No incidents recorded.</p>
+          <p className="mt-4 flex items-center gap-2 text-ivory-muted"><Icon name="check" className="size-5 text-gold" />No incidents recorded.</p>
         ) : (
-          <ol className="mt-4 border-t border-ivory/15">
+          <ol className="mt-6 grid gap-3">
             {incidents.map((incident) => <Incident key={incident.id} incident={incident} />)}
           </ol>
         )}

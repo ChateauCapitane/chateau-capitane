@@ -10,10 +10,10 @@ const reasons: Record<string, string> = {
 export default async function LoginPage({ searchParams }: PageProps<"/[lang]/admin/login">) {
   const { reason } = await searchParams;
   return (
-    <>
+    <div className="mx-auto w-full max-w-md border border-gold/25 bg-ink-900 p-6 sm:p-10 md:mt-6">
       <PageHeader eyebrow="Staff" title="Sign in"
         intro={(typeof reason === "string" && reasons[reason]) || "For invited restaurant staff only."} />
       <div className="mt-10"><LoginForm /></div>
-    </>
+    </div>
   );
 }

@@ -52,7 +52,12 @@ export const viewport: Viewport = {
  * tracking scripts as `scripts`; the staff one passes none. Two root layouts make every move between
  * /admin and a public page a full page load, so a script can never outlive that move.
  */
-export async function Document({ children, scripts }: { children: ReactNode; scripts?: ReactNode }) {
+export async function Document({ children, scripts, staffHeader }: {
+  children: ReactNode;
+  scripts?: ReactNode;
+  /** Staff layout only: replaces the public header and drops the public footer. */
+  staffHeader?: ReactNode;
+}) {
   const locale = await getLocale();
   const t = getDictionary(locale);
   return (
@@ -67,11 +72,11 @@ export async function Document({ children, scripts }: { children: ReactNode; scr
         >
           {t.skipToContent}
         </a>
-        <Header />
+        {staffHeader ?? <Header />}
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer />
+        {staffHeader ? null : <Footer />}
         {scripts}
       </body>
     </html>

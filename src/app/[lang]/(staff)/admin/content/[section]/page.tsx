@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContentEditorForm } from "@/components/admin/content-editor-form";
 import { PhotoFileInput } from "@/components/admin/photo-file-input";
+import { BackLink, Icon, Steps } from "@/components/admin/admin-ui";
 import { PlaceholderImage } from "@/components/ui/placeholder-image";
 import { PageHeader } from "@/components/ui/page-header";
-import { labelClasses, linkClasses } from "@/components/ui/styles";
+import { labelClasses } from "@/components/ui/styles";
 import { requireStaff } from "@/lib/server/auth/session";
 import { draftDocument, getContentState } from "@/lib/server/content/content";
 import { LUNCH_COURSES, WEEKDAYS, type ContentDocument } from "@/lib/server/content/document";
@@ -13,6 +13,11 @@ import { getPersistenceConfiguration } from "@/lib/server/inquiries/persistence"
 
 const fieldClasses = "mt-2 w-full border border-ivory/45 bg-ink-950 px-3 py-2.5 text-ivory focus-visible:border-gold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold";
 const legendClasses = "font-serif text-2xl text-ivory";
+// One tonal card per group of fields.
+const groupClasses = "grid gap-5 bg-ink-800 p-5 sm:p-6";
+const rowClasses = "grid gap-4 bg-ink-800 p-5 sm:grid-cols-2 sm:p-6";
+const rowLegend = "float-left mb-1 flex items-center gap-2 text-sm font-semibold text-gold sm:col-span-2";
+const groupLegend = `float-left mb-1 flex items-center gap-3 ${legendClasses}`;
 // Same as the server check: 18, 2.50 or $18.
 const PRICE = String.raw`\$?\s*\d{1,5}(\.\d{1,2})?`;
 const WHOLE_PRICE = String.raw`\$?\s*\d{1,5}`;
@@ -55,8 +60,8 @@ function Lines({ name, label, values, rows = 6 }: { name: string; label: string;
 
 function Hours({ prefix, legend, hours }: { prefix: string; legend: string; hours: ContentDocument["hours"]["dining"] }) {
   return (
-    <fieldset className="grid gap-5">
-      <legend className={legendClasses}>{legend}</legend>
+    <fieldset className={groupClasses}>
+      <legend className={groupLegend}><Icon name="clock" className="size-5 text-gold" />{legend}</legend>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         {WEEKDAYS.map((day) => (
           <label key={day} className="inline-flex min-h-11 items-center gap-2 text-ivory">
@@ -66,7 +71,7 @@ function Hours({ prefix, legend, hours }: { prefix: string; legend: string; hour
           </label>
         ))}
       </div>
-      <p className="text-xs text-ivory-muted">Choose consecutive days; they are shown as a range, for example &ldquo;Wed to Sun&rdquo;.</p>
+      <p className="text-xs text-ivory-muted">Pick consecutive days, shown as a range (Wed to Sun).</p>
       <div className="grid gap-5 sm:grid-cols-2">
         {(["opens", "closes"] as const).map((key) => (
           <div key={key}>
@@ -84,7 +89,7 @@ export default async function ContentSectionPage({ params }: PageProps<"/[lang]/
   const staff = await requireStaff(`/admin/content/${encodeURIComponent(slug)}`);
   const configuration = getPersistenceConfiguration();
   const state = configuration ? await getContentState(configuration, staff) : undefined;
-  const back = <p className="mt-6 text-sm"><Link href="/admin/content" className={linkClasses}>Back to website content</Link></p>;
+  const back = <div className="mt-6"><BackLink href="/admin/content">Website content</BackLink></div>;
   if (!state) {
     return (
       <>
@@ -106,16 +111,16 @@ export default async function ContentSectionPage({ params }: PageProps<"/[lang]/
       <>
         <Hours prefix="dining" legend="Dining hours" hours={document.hours.dining} />
         <Hours prefix="lunch" legend="Lunch special hours" hours={document.hours.lunchSpecial} />
-        <fieldset className="grid gap-5">
-          <legend className={legendClasses}>Lunch special</legend>
-          <p className="text-sm text-ivory-muted">Always three courses, one from each; beverages not included. Those rules are fixed.</p>
+        <fieldset className={groupClasses}>
+          <legend className={groupLegend}><Icon name="menu" className="size-5 text-gold" />Lunch special</legend>
+          <p className="text-sm text-ivory-muted">Fixed: three courses, one from each, beverages not included.</p>
           <Price name="lunch_price" label="Price (whole dollars)" value={document.lunchSpecialPriceCents} required whole />
           {LUNCH_COURSES.map((course, index) => (
             <Lines key={course} name={`lunch_${index}`} label={`${course} options`} values={document.lunchOptions[index]} />
           ))}
         </fieldset>
-        <fieldset className="grid gap-5">
-          <legend className={legendClasses}>Dining policies</legend>
+        <fieldset className={groupClasses}>
+          <legend className={groupLegend}><Icon name="alert" className="size-5 text-gold" />Dining policies</legend>
           <Lines name="notes" label="Policies shown under the menu" values={document.menuNotes} rows={4} />
         </fieldset>
       </>
@@ -129,8 +134,8 @@ export default async function ContentSectionPage({ params }: PageProps<"/[lang]/
         <Text name="name" label="Section name" value={category.name} max={80} required />
         <Text name="description" label="Section note (optional)" value={category.description} max={400} />
         {rows.map((item, row) => (
-          <fieldset key={row} className="grid gap-4 border-t border-ivory/15 pt-6 sm:grid-cols-2">
-            <legend className="text-sm font-semibold text-gold">{item ? `Dish ${row + 1}` : "New dish (fill in to add)"}</legend>
+          <fieldset key={row} className={rowClasses}>
+            <legend className={rowLegend}><Icon name={item ? "menu" : "pencil"} className="size-4" />{item ? `Dish ${row + 1}` : "New dish (fill in to add)"}</legend>
             <Text name={`item_${row}_name`} label="Name" value={item?.name} max={120} required={Boolean(item)} />
             <Text name={`item_${row}_description`} label="Description (optional)" value={item?.description} max={300} />
             <Price name={`item_${row}_price`} label="Price in dollars" value={item?.priceCents} />
@@ -153,13 +158,10 @@ export default async function ContentSectionPage({ params }: PageProps<"/[lang]/
       <>
         <Text name="name" label="Section name" value={group.name} max={80} required />
         <Text name="description" label="Section note (optional)" value={group.description} max={400} />
-        <p className="text-sm text-ivory-muted">
-          Photos you add are private until you publish the draft. Photos must be from 2026 or later; enter when each was
-          taken or posted, and a link to the original post if there is one.
-        </p>
+        <p className="text-sm text-ivory-muted">Private until published. From 2026 or later; add the date and, if any, the original post link.</p>
         {[...group.photos, ...Array.from({ length: BLANK_PHOTOS }, () => undefined)].map((photo, row) => (
-          <fieldset key={row} className="grid gap-4 border-t border-ivory/15 pt-6 sm:grid-cols-2">
-            <legend className="text-sm font-semibold text-gold">{photo ? `Photo ${row + 1}` : "New photo (choose a file to add)"}</legend>
+          <fieldset key={row} className={rowClasses}>
+            <legend className={rowLegend}><Icon name="photo" className="size-4" />{photo ? `Photo ${row + 1}` : "New photo (choose a file to add)"}</legend>
             {photo ? (
               <div className="sm:col-span-2">
                 <PlaceholderImage label={photo.alt} aspect={photo.aspect} className="max-w-48"
@@ -177,7 +179,7 @@ export default async function ContentSectionPage({ params }: PageProps<"/[lang]/
             <div className="sm:col-span-2">
               <label htmlFor={`photo_${row}_file`} className={labelClasses}>{photo ? "Replace the photo (optional)" : "Photo"}</label>
               <PhotoFileInput id={`photo_${row}_file`} name={`photo_${row}_file`} className={`${fieldClasses} file:mr-4 file:border-0 file:bg-gold file:px-3 file:py-1.5 file:text-ink-950`} />
-              <p className="text-xs text-ivory-muted">JPEG, PNG or WebP. Large photos are shrunk automatically. Add one or two photos per save.</p>
+              <p className="text-xs text-ivory-muted">JPEG, PNG or WebP, shrunk automatically. One or two per save.</p>
             </div>
             <div>
               <label htmlFor={`photo_${row}_date`} className={labelClasses}>Date taken or posted</label>
@@ -205,12 +207,10 @@ export default async function ContentSectionPage({ params }: PageProps<"/[lang]/
           <Price name="price" label="Price per person (whole dollars)" value={tier.pricePerPersonCents} required whole />
         </div>
         <Text name="summary" label="Summary" value={tier.summary} max={200} required />
-        <p className="text-sm text-ivory-muted">
-          Changing a package name or price here changes the private events page once you publish.
-        </p>
+        <p className="text-sm text-ivory-muted">Name and price change the private events page once published.</p>
         {[...tier.courses, undefined].map((course, slot) => (
-          <fieldset key={slot} className="grid gap-4 border-t border-ivory/15 pt-6">
-            <legend className="text-sm font-semibold text-gold">{course ? `Course ${slot + 1}` : "New course (fill in to add)"}</legend>
+          <fieldset key={slot} className="grid gap-4 bg-ink-800 p-5 sm:p-6">
+            <legend className={rowLegend}><Icon name={course ? "banquet" : "pencil"} className="size-4" />{course ? `Course ${slot + 1}` : "New course (fill in to add)"}</legend>
             <Text name={`course_${slot}_label`} label="Course name" value={course?.label} max={60}
               hint={course ? "Clear the name and dishes to remove this course." : undefined} />
             <Lines name={`course_${slot}_items`} label="Dishes" values={course?.items ?? []} />
@@ -222,9 +222,12 @@ export default async function ContentSectionPage({ params }: PageProps<"/[lang]/
 
   return (
     <>
-      <PageHeader eyebrow="Staff · Draft" title={title}
-        intro="Saving changes the draft only. Preview and publish from the website content page." />
+      <PageHeader eyebrow="Staff · Draft" title={title} />
       {back}
+      <div className="mt-6 grid gap-2">
+        <Steps current={0} />
+        <p className="text-sm text-ivory-muted">Saving changes the draft only. Preview and publish on the content page.</p>
+      </div>
       <ContentEditorForm section={slug} base={base}>{fields}</ContentEditorForm>
     </>
   );

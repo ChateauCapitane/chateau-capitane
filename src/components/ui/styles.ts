@@ -11,3 +11,9 @@ export const labelClasses =
   "block text-xs font-semibold uppercase tracking-caps text-ivory";
 
 export const linkClasses = `underline decoration-gold/60 underline-offset-4 hover:text-gold-bright ${focusRing}`;
+
+/** Compact outlined button for the staff pages; holds an icon and a visible label. */
+export const smallButtonClasses = `inline-flex min-h-11 items-center gap-2 border border-gold/60 px-4 text-sm text-ivory hover:border-gold hover:text-gold-bright ${focusRing}`;
+
+/** Compact solid gold button for the one main action in a row; ink text on gold. */
+export const smallPrimaryButtonClasses = `inline-flex min-h-11 items-center gap-2 border border-gold bg-gold px-4 text-sm font-semibold text-ink-950 hover:border-gold-bright hover:bg-gold-bright active:bg-gold-deep ${focusRing}`;
