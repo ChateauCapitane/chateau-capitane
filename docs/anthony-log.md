@@ -10,6 +10,16 @@ own thinking (resume, interviews). The rules for each entry:
 Newest first. Written by the planner at every READY TO SHIP and whenever Anthony gives a new report or decision.
 Earlier history (B01-B12, SEO, Russian version) is in git (`git log -p -- next.md`) and was not backfilled.
 
+## 2026-11-26: privacy notice, and no staff logins yet
+- **What he did:** asked for a privacy notice consistent with current law and asked to be questioned for the facts:
+  contact details, how the inKind rewards program uses sign-ups, the revenue threshold for California's CCPA. When
+  the legal name was unknown he asked whether it could be found; it came from New York's public liquor-licence list.
+- **His thinking:** he approved the text to publish. When a live check showed staff invite emails would fail, he
+  decided staff need no login for now instead of rushing an email setup.
+- **Result (agents):** `/privacy` and `/ru/privacy` on `feat/privacy-notice` (SEC-09). The code review checked every
+  claim against the code; two lines were corrected (15-minute security codes, a home-page promise nothing keeps).
+  Email setup (Resend) moved to BACKLOG.
+
 ## 2026-11-25: domain bought, full pre-launch verification
 - **What he did:** bought `chateaucapitaine.com` on Cloudflare, choosing the cheapest registrar over buying in Vercel.
 - **His thinking:** before going live he asked for a full verification of the app: safety, the laws a restaurant site

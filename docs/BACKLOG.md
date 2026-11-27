@@ -50,6 +50,13 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
 - Docs out of date (readiness review 2026-11-25): `backend-operations.md` assumes Supabase Pro backups and "no
   deployment yet"; `.env.example` lacks `HEALTH_TOKEN`, `MONITOR_TOKEN`, `ADMIN_HOST`, `RETENTION_ENABLED`,
   `SECURITY_ALERT_EMAIL`, `SECURITY_ACTIONS_DISABLED` (Anthony edits it); README has no `RETENTION_ENABLED` row.
+- Staff email links (Chrome check 2026-11-26): Supabase Free sends its default templates (`{{ .ConfirmationURL }}`, no
+  `token_hash`) until custom SMTP is set, so invite and reset links fail on `/admin/confirm`; built-in sender is 2/hour.
+  Anthony (2026-11-26): staff need no login for now. Fix with the Resend task: verify `chateaucapitaine.com` in Resend,
+  Resend as Supabase SMTP, edit both templates, and the security-alert env vars. Vercel "auto-add committers as
+  Developers" ($20/seat) is on.
+- Privacy page (2026-11-26, live with SEC-09): the RU title breaks at a soft hyphen but no hyphen glyph shows in Bodoni Moda at 375px
+  ("конфиден / циальности"); readable. inKind must add `chateaucapitaine.com` (its API refuses the domain, pop-up never shows).
 - Accessibility: axe (WCAG 2.2 AA) found 0 violations on 11 live pages EN and RU (2026-11-25). A keyboard and
   screen-reader pass by hand and an accessibility statement page are still to do (ADA risk is highest in New York).
 - Release: there is no "send a test security alert" button; step 5 of the release checklist waits for a real alert.

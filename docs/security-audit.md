@@ -69,7 +69,7 @@ third-party script (inKind) → same browser origin as the site.
 | SEC-06 | low | high | `api/health/route.ts:10` | One secret for cron and monitor | `MONITOR_TOKEN` (ADR-0005 (4)) | No | see §8 |
 | SEC-07 | low | high | `.github/workflows/ci.yml:12-13` | Actions pinned by tag | SHA pin | No | see §8 |
 | SEC-08 | low | medium | `src/lib/server/track.ts` | No site-wide cap on click beacons | Global bucket (in the monitoring migration) | No | see §8 |
-| SEC-09 | info | high | repository | No privacy notice page although PII is collected | Owner/counsel: §6 | Yes (legal, §6) | open |
+| SEC-09 | info | high | repository | No privacy notice page although PII is collected | Owner/counsel: §6 | Yes (legal, §6) | closed 2026-11-26: `/privacy`, `/ru/privacy` |
 | SEC-10 | info | — | Supabase dashboard | Sign-up disabled, Auth rate limits, email templates unverified | Staging check | Yes (checklist) | open |
 
 Hardening, not vulnerabilities: public-page CSP, SRI for inkind.js, MFA, forgot-password, dev-only advisories.
