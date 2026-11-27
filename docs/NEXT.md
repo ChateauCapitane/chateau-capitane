@@ -1,13 +1,15 @@
 # NEXT: read this first, then AGENTS.md
 
 Rewrite, do not append. Under 40 lines; history is in git. No merge or push status here (AGENTS.md, Working with Anthony).
-**Updated:** 2026-11-26. Branch `feat/privacy-notice` (worktree `C:\LocalClaude\chateau-domain`): the privacy
-notice page (SEC-09), text approved by Anthony 2026-11-26. **Return gate: away** (`docs/manual-checks.md`).
+**Updated:** 2026-11-26. Branch `fix/codex-audit` (worktree `C:\LocalClaude\chateau-domain`): fixes from an
+independent Codex audit, approved by Anthony 2026-11-26. **Return gate: away** (`docs/manual-checks.md`).
 
 ## On this branch
-- `/privacy` and `/ru/privacy` from `docs/privacy-notice-draft.md` (legal name Chateau Capitaine Inc. from the NY
-  liquor licence list; inKind keeps sign-ups). Footer link and sitemap via `site.ts` `footerLinks`.
-- Page headers: `hyphens-auto break-words` on every h1; the RU privacy title has a soft hyphen.
+- Privacy notice (live at `/privacy`): security records now state each real retention rule (incidents while open and
+  12 months after closing) and describe the keyed network code; tap counts are "how often, by day and language".
+  The notice relies on `RETENTION_ENABLED=1` in Vercel Production (Anthony sets it before the push).
+- Mobile header fits at 320-374px in EN and RU (tighter spacing below 375px, 44px targets); 375px and up unchanged.
+- Other audit findings logged in BACKLOG ("Codex audit leftovers").
 
 ## Live (checked 2026-11-26)
 - `www.chateaucapitaine.com` (apex 308 to www), staff only on `admin.chateaucapitaine.com` (`ADMIN_HOST` set).

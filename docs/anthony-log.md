@@ -10,6 +10,14 @@ own thinking (resume, interviews). The rules for each entry:
 Newest first. Written by the planner at every READY TO SHIP and whenever Anthony gives a new report or decision.
 Earlier history (B01-B12, SEO, Russian version) is in git (`git log -p -- next.md`) and was not backfilled.
 
+## 2026-11-26: independent audit by a second AI
+- **What he did:** had Codex (OpenAI) audit the live site and the code with a prompt that gave it none of our earlier
+  conclusions, so it could disagree with them. He also had penetration-test prompts written for Claude and Codex.
+- **His thinking:** approved fixing what the audit proved wrong on the live site, and logging the rest.
+- **Result (agents):** branch `fix/codex-audit`: the privacy notice now states the real retention rules and how the
+  network code works; the phone header fits at 320px in both languages (it scrolled sideways before). Daily cleanup
+  switched on (`RETENTION_ENABLED=1`). Four other findings in BACKLOG.
+
 ## 2026-11-26: privacy notice, and no staff logins yet
 - **What he did:** asked for a privacy notice consistent with current law and asked to be questioned for the facts:
   contact details, how the inKind rewards program uses sign-ups, the revenue threshold for California's CCPA. When

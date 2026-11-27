@@ -28,8 +28,8 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
 - Gallery: reordering, new sections, crop control; unused photos are cleaned up by hand; removed photos can linger about 2 hours in caches.
 - Russian: staff can't enter Russian text, so new staff-edited dishes show in English on `/ru` until added to `src/lib/i18n/content-ru.ts`.
 - Lint: unused `eslint-disable` directive at `src/app/apple-icon.tsx:16`.
-- UI audit fixes (2026-11-14, [ui-audit.md](ui-audit.md), report only so far). Suggested order: H1 320px sideways
-  scroll and the RU menu button cut off → (M1+M2 dropped with the contact form, ADR-0006) →
+- UI audit fixes (2026-11-14, [ui-audit.md](ui-audit.md); H1 320px header fixed 2026-11-26, below 375px the header tightens and the RU menu button sits flush with the right edge at 320px). Suggested order:
+  (M1+M2 dropped with the contact form, ADR-0006) →
   M4 staff sign-in shows the public header and a RU link to a 404 → quick wins (L1 404 title, L2 typo, L3 "Позвонить",
   em dashes in EN copy; RU dashes need a rule decision) → L4 image `sizes`. S1-S4 suggestions and an inKind popup check
   on a preview deploy.
@@ -57,6 +57,11 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
   Developers" ($20/seat) is on.
 - Privacy page (2026-11-26, live with SEC-09): the RU title breaks at a soft hyphen but no hyphen glyph shows in Bodoni Moda at 375px
   ("конфиден / циальности"); readable. inKind must add `chateaucapitaine.com` (its API refuses the domain, pop-up never shows).
+- Codex audit leftovers (2026-11-26): security cron marks an alert sent before Resend confirms delivery and still
+  returns 200 on failure (fix in the Resend task); a Supabase outage on a cache miss can break home/menu/contact/
+  gallery/banquet pages (only the layout has a fallback); public CSP has no `script-src` (inKind); ADR-0005 credits
+  SameSite=Strict for cross-host protection, but www and admin are same-site (the refresh route's Sec-Fetch-Site
+  check does the work). Privacy notice vendor claims (inKind, US-only processing) rest on owner statements.
 - Accessibility: axe (WCAG 2.2 AA) found 0 violations on 11 live pages EN and RU (2026-11-25). A keyboard and
   screen-reader pass by hand and an accessibility statement page are still to do (ADA risk is highest in New York).
 - Release: there is no "send a test security alert" button; step 5 of the release checklist waits for a real alert.
