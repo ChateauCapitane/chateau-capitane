@@ -7,9 +7,10 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
 - Dev-only advisories (2026-11-12, `npm audit`: 9 = 8 moderate + 1 high; runtime has 0): `minimatch` high GHSA-g3hv-75wg-m249 via `@typescript-eslint/typescript-estree`, and `zod` <4.6.6 moderate via `eslint-plugin-react-hooks`. Both come in through `eslint-config-next`; the minimatch fix needs `--force`. Recheck before release.
 - `npm audit signatures` (registry signature check) couldn't run in the cloud container ("Failed to download", cause unconfirmed). Run it on the owner's PC or in CI.
 - Lockfile: npm on Linux (10.9.9 and 11.21.2) dropped 38 `"libc"` entries from `package-lock.json` during the 16.4.6 upgrade. Linux installs may fetch both the glibc and musl native builds (extra download, nothing broken), and a Windows npm may add them back (noisy diff).
-- Real Supabase gateway, Auth and migration workflow never exercised (B02c). Must run on staging before release.
-- Unchecked until deployed: Resend delivery and the live webhook `tags` shape, Vercel cron behaviour, Vercel request-size limits, real `x-vercel-forwarded-for` values, real Supabase restore.
-- GitHub CI (`.github/workflows/ci.yml`) has never been seen running.
+- Supabase stays on the Free plan (Anthony, 2026-11-20: "we dont need it since we are not storing much data"): no backups, so lost or wrong staff content, photos or staff rows cannot be restored; the restore drill is dropped with it. Upgrade to Pro (~$25/month) if that changes.
+- Hosted Supabase (2026-11-20): every table exists and the security heartbeat runs, but migrations were applied by hand (the dashboard shows no CLI migration history), so a future migration must also be applied by hand, in order. Staff sign-in, content publish and gallery upload on the hosted project are still unchecked (manual-checks).
+- Unchecked until the domain exists: Resend alert delivery, Vercel request-size limits, real `x-vercel-forwarded-for` values.
+- CI is green (runs 3 to 9, 2026-11-20). The pinned actions target Node 20 (GitHub forces Node 24); move to v5 tags when convenient.
 - Click counts (ADR-0003, security audit 2026-11-13, low): off Vercel there is no `x-vercel-forwarded-for`, so every tap shares one "unattributed" rate-limit bucket (30 per 10 min) and real taps get dropped. Recheck when the host is chosen (B12). The beacon and the `/admin` exclusion were checked in a local browser on 2026-11-13; the count reaching a real database is still unchecked (staging check in manual-checks).
 - Security events (audit 2026-11-14, low): the write cap (60 per event code per minute) is per server instance, so the real ceiling grows with Vercel instances (`ponytail:` in `src/lib/server/security/record.ts`); and it is per code, not per network, so one flooding network can crowd out a quieter second one's events for that minute (detection still fires for the flooder). Upgrade: a shared bucket in the database, a per-network share.
 - Security (audit 2026-11-14, low): a track flood above the site-wide cap (600 per 10 min) drops real tap counts for everyone (fails closed by design). Staff host and the `isStaffHost` check trust the raw `Host` header; correct on Vercel, recheck if B12 moves hosting behind another proxy.
@@ -49,6 +50,12 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
   Brussels sprouts); neighborhood Gravesend; valet parking; nearest subway Q at Neck Rd; delivery via Uber Eats or by
   phone; no happy hour; price range $$$; inKind shows on `/ru` and the owner accepted its terms. Still open: dietary
   dishes, email in schema, ratings, room photos, name spelling, whether inKind works off the final domain.
+- Staff editing (ADR-0008, 2026-11-27), deferred from the first version: Russian editing (staff edit English, a
+  machine-translated Russian draft fills in, checked in Preview; own ADR, free translation service); editable page
+  headings and other copy in `en.ts`/`ru.ts`; undo beyond discarding the draft.
+- Staff pages (U1 reviews 2026-11-27, low): Sign out shows on an expired cookie (harmless, pages check access);
+  sign-in panel sits high at 1280px; "Staff" appears in the header and as the eyebrow. Unchecked: Sign out after a real
+  sign-in, the dashboard "No taps recorded yet." state, CSP errors gone on the live staff host.
 - Gallery photos: no sharp, text-free photos of the dining room, bar or banquet tables exist as stills (only in reels),
   so "The rooms" is hidden and "Private events" has one photo (a lonely row at 768px and up). Needs real room and
   banquet photos from the owner, or stills from the restaurant's reels.

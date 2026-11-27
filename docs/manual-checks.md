@@ -31,8 +31,20 @@ Dev from PowerShell: `npm.cmd run dev`, then http://localhost:3000 (English) and
 
 - [ ] **Google Business Profile:** primary category Russian restaurant, plus Seafood restaurant and Banquet hall; one
   spelling of the name everywhere (site, Yelp and OpenTable differ today).
-- [ ] **inKind (ask Nasima):** does the script need the final domain, should it show on the Russian pages, is a
-  staging check wanted? The owner agrees to its guest-data terms.
+- [ ] **inKind pop-up settings (owner or Nasima, in the inKind partner portal; decided 2026-11-27).** Our site already
+  loads inKind's script; inKind picks the pop-up by domain and today refuses `chateaucapitaine.com`. Change:
+  1. Add the domain `chateaucapitaine.com` (targeting URL `https://www.chateaucapitaine.com/`, "containing").
+  2. Show on every visit, immediately: loading delay 0, impression limit off (old site: 1 impression, 1 day).
+     Unverified whether the portal allows "every visit". Note: Google can rank mobile pages lower when a pop-up
+     covers the page on arrival; switch back to once a day if search suffers.
+  3. Look: border radius 0; background `#0d0d0d`; text `#efe7d6`; button `#c6a15b` with `#0d0d0d` text; font link
+     `https://fonts.googleapis.com/css2?family=Albert+Sans&display=swap`; restaurant logo; a real restaurant photo
+     as header image.
+  4. Same offer as today: "Get $50 toward your next $150+ visit. Limited time only!"
+  5. A second pop-up in Russian, targeting `https://www.chateaucapitaine.com/ru` only.
+  6. Preview before going live: open the site with `#modal-test-<modal id>` on the address.
+  The owner agrees to inKind's guest-data terms. Not rebuilt in our code: it would rely on inKind's unpublished
+  sign-up connection, which can change without notice.
 - [ ] **Release accounts and costs** ([release checklist](release-checklist.md) section 1): Vercel Pro + Supabase Pro
   (about $45/month), Resend with a verified domain, an uptime monitor, first staff names and emails.
 - [ ] **Tap counts on staging (ADR-0003):** tap Book now and Call on `/` and `/ru`, then check that the admin dashboard

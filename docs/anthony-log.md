@@ -10,6 +10,28 @@ own thinking (resume, interviews). The rules for each entry:
 Newest first. Written by the planner at every READY TO SHIP and whenever Anthony gives a new report or decision.
 Earlier history (B01-B12, SEO, Russian version) is in git (`git log -p -- next.md`) and was not backfilled.
 
+## 2026-11-27: staff pages, inKind pop-up and "Google Slides" editing
+- **Found:** the staff editing works through forms, so staff can't see exactly what they are changing; the inKind
+  pop-up from the old site doesn't show on the new one.
+- **His thinking:** he asked for editing that works like Google Slides: click text on the real page to change it in a
+  box, add or delete photos where they sit. He accepted a limited first version (what staff edit today) and asked
+  that staff can edit Russian later by editing English and getting an automatic translation. On inKind he corrected
+  the agents: the guest's email goes to inKind, not our site, so a copy wouldn't break the no-forms rule. He wants
+  the pop-up to open first on every visit. He chose to connect Google only once the site launches.
+- **Result (agents):** staff pages got their own header, no public menu or footer, centred sign-in (branch
+  `ui/U1-staff-dashboard`, gates green, code and UI reviews PASS, not committed yet). inKind settings for the owner
+  in `docs/manual-checks.md` (rebuilding it in code was rejected: inKind's sign-up connection is unpublished).
+  ADR-0008 records the on-page editor; building starts after this commit.
+
+## 2026-11-20: launch accounts checked, no separate staging
+- **What he had done:** set up the Château Capitaine Vercel team on Pro, the Supabase project with every table and
+  one staff member, and the five Production secrets, in a separate Chrome profile from his personal accounts.
+- **His thinking:** he corrected the agents twice: the hosting was already on Pro, and the work belonged on the
+  Château account, not his personal one. He kept Supabase on Free because the site stores little data, and approved
+  using the existing setup as the pre-launch site instead of a second staging copy.
+- **Result (agents):** inspected GitHub, Vercel and Supabase read-only, ran the outside checks on the live site
+  (all passed; one wrong claim, that Vercel was not linked to GitHub, came from a stale dashboard tip and was corrected), recorded the state in the release checklist, NEXT and BACKLOG. No code change.
+
 ## 2026-11-16: security alerts come to him
 - **His thinking:** every security alert should go directly to him, not to the owner.
 - **Result:** `SECURITY_ALERT_EMAIL` is set to his address at release (no code change); release checklist, README
