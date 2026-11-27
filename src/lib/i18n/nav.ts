@@ -9,6 +9,7 @@ const labels = {
   "/about": "about",
   "/contact": "contact",
   "/testimonials": "testimonials",
+  "/privacy": "privacy",
 } as const;
 
 function localize(locale: Locale, links: readonly NavLink[]): NavLink[] {

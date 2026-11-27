@@ -101,6 +101,7 @@ export const navLinks = [
 /** Secondary links, footer only, matching how the old site treated testimonials. */
 export const footerLinks = [
   { href: "/testimonials", label: "Testimonials" },
+  { href: "/privacy", label: "Privacy" },
 ] as const;
 
 const SHORT_DAY: Record<Locale, Record<Weekday, string>> = {
