@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { requireStaff } from "@/lib/server/auth/session";
+import { requireStaff, staffPrefix } from "@/lib/server/auth/session";
 import { getPersistenceConfiguration } from "@/lib/server/inquiries/persistence";
 import { createAction, INCIDENT_ID, isStatus, liftAction, setIncidentStatus } from "@/lib/server/security/incidents";
 import { securitySubject } from "@/lib/server/security/record";
@@ -10,12 +10,12 @@ import { securitySubject } from "@/lib/server/security/record";
 // Server Functions are public POST endpoints: each one re-checks that the signed-in person is the owner (the staff
 // role gets a 404, and the database checks again) and validates every field. Results come back as ?notice=.
 async function owner() {
-  const staff = await requireStaff("/admin/security");
+  const staff = await requireStaff(`${await staffPrefix()}/admin/security`);
   if (staff.role !== "owner") notFound();
   return staff;
 }
-function back(notice: string): never {
-  redirect(`/admin/security?notice=${notice}`);
+async function back(notice: string): Promise<never> {
+  redirect(`${await staffPrefix()}/admin/security?notice=${notice}`);
 }
 const text = (form: FormData, name: string, max: number) => {
   const value = form.get(name);
@@ -28,30 +28,30 @@ export async function takeAction(form: FormData): Promise<void> {
   const kind = text(form, "kind", 20), incident = text(form, "incident", 32);
   const hours = Number(text(form, "hours", 3));
   if (kind !== "block_subject" || !INCIDENT_ID.test(incident) ||
-      !Number.isInteger(hours) || hours < 1 || hours > 24) back("invalid");
+      !Number.isInteger(hours) || hours < 1 || hours > 24) return back("invalid");
   const configuration = getPersistenceConfiguration();
-  if (!configuration) back("unavailable");
+  if (!configuration) return back("unavailable");
   const result = await createAction(configuration, staff, {
     kind: kind as "block_subject", incident, hours,
     subject: text(form, "subject", 64),
     actorSubject: securitySubject({ headers: await headers() }, configuration),
   });
-  back(result.kind === "created" ? "created" : result.kind === "refused" ? `refused-${result.reason}` : "unavailable");
+  return back(result.kind === "created" ? "created" : result.kind === "refused" ? `refused-${result.reason}` : "unavailable");
 }
 
 export async function lift(form: FormData): Promise<void> {
   const staff = await owner();
   const id = Number(text(form, "action", 15));
   const configuration = getPersistenceConfiguration();
-  if (!configuration) back("unavailable");
-  back(await liftAction(configuration, staff, id));
+  if (!configuration) return back("unavailable");
+  return back(await liftAction(configuration, staff, id));
 }
 
 export async function changeStatus(form: FormData): Promise<void> {
   const staff = await owner();
   const incident = text(form, "incident", 32), status = text(form, "status", 20);
-  if (!INCIDENT_ID.test(incident) || !isStatus(status)) back("invalid");
+  if (!INCIDENT_ID.test(incident) || !isStatus(status)) return back("invalid");
   const configuration = getPersistenceConfiguration();
-  if (!configuration) back("unavailable");
-  back(await setIncidentStatus(configuration, staff, incident, status));
+  if (!configuration) return back("unavailable");
+  return back(await setIncidentStatus(configuration, staff, incident, status));
 }

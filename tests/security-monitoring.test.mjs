@@ -18,6 +18,7 @@ function load(path, imports = {}, globals = {}) {
   new Script(outputText, { filename: path }).runInNewContext(context);
   return context.exports;
 }
+const dictionary = { getDictionary: (locale) => load(`src/lib/i18n/${locale}.ts`)[locale] };
 const migration = readFileSync("supabase/migrations/202611140001_security_monitoring.sql", "utf8");
 const configuration = { url: "https://x.example", secretKey: "sb_secret_testkey" };
 const NETWORK = "203.0.113.9";
@@ -263,7 +264,7 @@ function securityActions(role) {
   const actions = load("src/app/[lang]/(staff)/admin/security/actions.ts", {
     "next/headers": { headers: async () => new Headers() },
     "next/navigation": { redirect: fail("redirect"), notFound: fail("notFound") },
-    "@/lib/server/auth/session": { requireStaff: async () => ({ ...owner, role }) },
+    "@/lib/server/auth/session": { requireStaff: async () => ({ ...owner, role }), staffPrefix: async () => "" },
     "@/lib/server/inquiries/persistence": { getPersistenceConfiguration: () => configuration },
     "@/lib/server/security/incidents": {
       INCIDENT_ID: /^INC-\d{8}-\d{4}$/, isStatus: (v) => ["open", "investigating", "contained", "resolved", "false_positive"].includes(v),
@@ -411,7 +412,8 @@ function signIn({ limit = { kind: "allowed" }, session = { kind: "invalid" }, re
   const actions = load("src/app/[lang]/(staff)/admin/actions.ts", {
     "next/headers": { headers: async () => new Headers() }, "next/navigation": { redirect, notFound: () => { throw new Error("notFound"); } },
     "@/lib/data/site": { site: { phone: { display: "(555) 000-0000" } } },
-    "@/lib/server/auth/session": { endSession: async () => {}, saveSession: async () => calls.push("save") },
+    "@/lib/i18n/dictionary": dictionary,
+    "@/lib/server/auth/session": { endSession: async () => {}, saveSession: async () => calls.push("save"), staffPrefix: async () => "" },
     "@/lib/server/auth/staff-auth": {
       checkLoginLimit: async () => { calls.push("limit"); return limit; }, isStaffHost: () => true, passwordProblem: () => null,
       resolveStaff: async () => resolved, signInWithPassword: async () => { calls.push("signin"); return session; },

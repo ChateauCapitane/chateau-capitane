@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { focusRing } from "@/components/ui/styles";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/get-locale";
 
 /** Small visual pieces for the staff pages: inline icons, status chips, area tiles and the publish steps. */
 
@@ -69,10 +71,11 @@ export function Tile({ href, icon, title, hint, children }: { href: string; icon
 }
 
 /** Progress through Edit draft, Preview, Publish: numbered markers on a line, not buttons. 3 means all done. */
-export function Steps({ current }: { current: 0 | 1 | 2 | 3 }) {
-  const steps = ["Edit draft", "Preview", "Publish"];
+export async function Steps({ current }: { current: 0 | 1 | 2 | 3 }) {
+  const t = getDictionary(await getLocale()).admin.steps;
+  const steps = [t.edit, t.preview, t.publish];
   return (
-    <ol aria-label="How changes go live" className="flex flex-wrap items-center gap-x-3 gap-y-3 text-sm">
+    <ol aria-label={t.label} className="flex flex-wrap items-center gap-x-3 gap-y-3 text-sm">
       {steps.map((step, index) => {
         const done = index < current;
         const here = index === current;
@@ -84,7 +87,7 @@ export function Steps({ current }: { current: 0 | 1 | 2 | 3 }) {
               {done ? <Icon name="check" className="size-3.5" /> : index + 1}
             </span>
             <span className={here ? "text-gold-bright" : done ? "text-ivory" : "text-ivory-muted"}>
-              {step}{done ? <span className="sr-only"> (done)</span> : null}
+              {step}{done ? <span className="sr-only"> {t.done}</span> : null}
             </span>
           </li>
         );

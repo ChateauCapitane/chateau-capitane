@@ -1,6 +1,8 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { getDictionary, makeTranslate, withOverrides } from "@/lib/i18n/dictionary";
+import type { Locale } from "@/lib/i18n/locales";
 import type { Staff } from "../auth/staff-auth";
 import { callRpc, getPersistenceConfiguration, type Configuration } from "../inquiries/persistence";
 import { ContentError, staticDocument, toSiteContent, validateDocument, type ContentDocument, type SiteContent } from "./document";
@@ -32,6 +34,14 @@ export const getSiteContent = cache(async (): Promise<SiteContent> =>
  */
 export const getLayoutContent = cache(async (): Promise<SiteContent> =>
   getSiteContent().catch(() => toSiteContent(staticDocument())));
+
+/** The page text for a language with the published staff edits applied, and the menu/banquet/gallery translator.
+ * Built-in text when nothing is published or content is unreadable, like getLayoutContent.
+ */
+export const getLocalizedCopy = cache(async (locale: Locale) => {
+  const content = await getSiteContent().catch(() => null);
+  return { dictionary: withOverrides(getDictionary(locale), content?.copy?.[locale]), translate: makeTranslate(locale, content?.contentRu) };
+});
 
 export type Revision = { id: number; document: unknown; author: string; createdAt: string };
 export type ContentState = {

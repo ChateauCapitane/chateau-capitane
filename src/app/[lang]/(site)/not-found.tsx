@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/layout/container";
 import { CallCta } from "@/components/ui/call-cta";
 import { CtaLink } from "@/components/ui/cta-link";
+import { getPageCopy } from "@/components/layout/page-copy";
 import { PageHeader } from "@/components/ui/page-header";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NotFound() {
-  const t = getDictionary(await getLocale());
+  const { t } = await getPageCopy();
   return (
     <Container className="py-24 md:py-32">
       <PageHeader

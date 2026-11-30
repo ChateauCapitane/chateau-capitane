@@ -27,15 +27,24 @@ export function isStaffHost(host: string | null | undefined, env: NodeJS.Process
   return !adminHost || host?.toLowerCase() === adminHost;
 }
 
+/** "/admin/..." or "/ru/admin/..." (ADR-0009); anything else falls back to "/admin". */
 export function safeAdminPath(value: unknown): string {
-  return typeof value === "string" && /^\/admin(?:\/[a-z0-9-]+)*$/.test(value) ? value : "/admin";
+  return typeof value === "string" && /^(?:\/ru)?\/admin(?:\/[a-z0-9-]+)*$/.test(value) ? value : "/admin";
 }
 
+/** "/ru" for a Russian staff path, "" otherwise. */
+export const adminPrefix = (path: string | null | undefined): "/ru" | "" => /^\/ru\/admin(?:[/?#]|$)/.test(path ?? "") ? "/ru" : "";
+
 /** Local checks before a password is sent to Supabase Auth; returns an error message or null. */
-export function passwordProblem(password: string, confirmation: string): string | null {
-  if ([...password].length < PASSWORD.minCharacters) return `Use at least ${PASSWORD.minCharacters} characters.`;
-  if (Buffer.byteLength(password, "utf8") > PASSWORD.maxBytes) return "That password is too long. Use a shorter one.";
-  if (password !== confirmation) return "The two passwords do not match.";
+export function passwordProblem(
+  password: string, confirmation: string,
+  text: { short: (minimum: number) => string; long: string; mismatch: string } = {
+    short: (minimum) => `Use at least ${minimum} characters.`, long: "That password is too long. Use a shorter one.",
+    mismatch: "The two passwords do not match." },
+): string | null {
+  if ([...password].length < PASSWORD.minCharacters) return text.short(PASSWORD.minCharacters);
+  if (Buffer.byteLength(password, "utf8") > PASSWORD.maxBytes) return text.long;
+  if (password !== confirmation) return text.mismatch;
   return null;
 }
 

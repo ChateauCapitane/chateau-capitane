@@ -2,6 +2,7 @@ import { getPhotoGroups, PHOTO_ASPECTS, type PhotoGroup } from "@/lib/data/galle
 import { getLunchSpecialCourses, getMenuCategories, menuNotes, type MenuCategory, type PrixFixeCourse } from "@/lib/data/menu";
 import { getPrivateEventTiers, type BanquetTier } from "@/lib/data/private-events";
 import { site, type OpeningHours, type Weekday } from "@/lib/data/site";
+import { en } from "@/lib/i18n/en";
 
 /** Editable restaurant content as stored in a revision: prices are integer US cents.
  * Phone, OpenTable link and the lunch rules (three courses, beverages excluded) are not part of it.
@@ -17,6 +18,10 @@ export type ContentDocument = {
   packages: { id: string; name: string; pricePerPersonCents: number; summary: string; minGuests?: number;
     courses: { label: string; items: string[] }[] }[];
   gallery: { id: string; name: string; description?: string; photos: GalleryPhoto[] }[];
+  /** Staff-edited site copy: dotted path in en.ts (for example "home.intro") → text, per language. Absent until edited. */
+  copy?: { en?: Record<string, string>; ru?: Record<string, string> };
+  /** Russian for edited menu, banquet and gallery text: the exact English text → Russian. Wins over content-ru.ts. */
+  contentRu?: Record<string, string>;
 };
 
 /** A gallery entry: a built-in photo (`src`), an uploaded one (`media` + where it came from), or a placeholder (neither). */
@@ -32,6 +37,8 @@ export type SiteContent = {
   menuNotes: string[];
   packages: BanquetTier[];
   gallery: PhotoGroup[];
+  copy?: ContentDocument["copy"];
+  contentRu?: ContentDocument["contentRu"];
 };
 
 export const WEEKDAYS: readonly Weekday[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -47,6 +54,20 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const BUILT_IN_PHOTO = /^\/photos\/[a-z0-9][a-z0-9._-]{0,80}$/;
 /** New photos must come from 2026 or later. */
 export const EARLIEST_PHOTO_DATE = "2026-01-01";
+/** Top-level en.ts keys that stay in code: language codes, navigation, buttons, page metadata, structured data, the privacy notice. */
+const FIXED_COPY = ["htmlLang", "ogLocale", "otherLanguage", "nav", "aria", "header", "cta", "meta", "schema", "privacy", "admin"];
+/** The lunch rules (three courses, beverages excluded) in en.ts; ru.ts has the same keys. */
+const LUNCH_RULE_COPY = ["home.lunch.titleBefore", "home.lunch.note", "menu.lunchNote"];
+/** Labels of links and buttons outside cta/nav/header (ADR-0009: buttons and links stay fixed). The rest of the
+ * labels (book now, call, see the menu, see banquets) are under cta. */
+const FIXED_LABELS = ["skipToContent", "info.getDirections", "home.lunch.fullMenu", "testimonials.writeReview", "testimonials.tellUs",
+  "contact.faqPartiesLink"];
+/** Keys that hold a picture description or a path or link rather than visible text; never editable at any depth. Checked in en.ts: only "photo" occurs. */
+const NOT_TEXT_KEYS = ["photo", "src", "href", "url"];
+/** Longest edited site text, and longest English key / Russian text of an edited menu, banquet or gallery entry. */
+const MAX_COPY = 1000;
+const MAX_CONTENT_KEY = 400;
+const MAX_CONTENT_RU = 2000;
 const CONTROL = /[\p{Cc}\p{Zl}\p{Zp}]/u;
 
 export class ContentError extends Error {}
@@ -151,6 +172,29 @@ function hours(value: unknown, label: string): OpeningHours {
   return { days, opens, closes };
 }
 
+/** True when the dotted path walks objects and lists (by index inside the list) down to a plain-text leaf of en.ts. Functions are not editable. */
+function isEditableCopyPath(path: string): boolean {
+  const parts = path.split(".");
+  if (FIXED_COPY.includes(parts[0]) || LUNCH_RULE_COPY.includes(path) || FIXED_LABELS.includes(path) || parts.some((part) => NOT_TEXT_KEYS.includes(part))) return false;
+  let node: unknown = en;
+  for (const part of parts) {
+    if (Array.isArray(node)) {
+      // A list is entered by an index inside it (the list keeps its length).
+      if (!/^(?:0|[1-9]\d*)$/.test(part) || Number(part) >= node.length) return false;
+      node = node[Number(part)];
+    } else if (isObject(node) && Object.hasOwn(node, part)) node = node[part];
+    else return false;
+  }
+  return typeof node === "string";
+}
+
+function texts(value: unknown, label: string, max: number, check: (key: string) => void): Record<string, string> {
+  if (!isObject(value)) return fail(`${label} is not valid.`);
+  const result: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) { check(key); result[key] = text(entry, max, `${label}: ${key}`); }
+  return result;
+}
+
 /** Validates any input and returns a fresh document holding only known fields. Throws ContentError. */
 export function validateDocument(input: unknown): ContentDocument {
   if (!isObject(input)) return fail("The content is missing.");
@@ -210,6 +254,25 @@ export function validateDocument(input: unknown): ContentDocument {
     // Revisions saved before the gallery was editable have no gallery: they show the built-in one.
     gallery: gallery(input.gallery === undefined ? builtInGallery() : input.gallery),
   };
+  if (input.copy !== undefined) {
+    if (!isObject(input.copy) || Object.keys(input.copy).some((key) => key !== "en" && key !== "ru")) fail("The site text is not valid.");
+    const copy = input.copy as Record<string, unknown>;
+    document.copy = {};
+    for (const language of ["en", "ru"] as const) {
+      if (copy[language] === undefined) continue;
+      document.copy[language] = texts(copy[language], `Site text (${language})`, MAX_COPY, (key) => {
+        if (!isEditableCopyPath(key)) fail(`"${key}" is not editable site text.`);
+      });
+    }
+  }
+  if (input.contentRu !== undefined) {
+    document.contentRu = texts(input.contentRu, "Russian text", MAX_CONTENT_RU, (key) => {
+      if (!key.trim() || Array.from(key).length > MAX_CONTENT_KEY) fail("A Russian text entry has an invalid English key.");
+      // The lunch course labels are fixed, so the Russian lunch rule cannot be reworded.
+      if ((LUNCH_COURSES as readonly string[]).includes(key)) fail(`"${key}" is a fixed lunch course name and cannot be translated here.`);
+    });
+    if (Object.keys(document.contentRu).length > 2000) fail("Russian text has too many entries.");
+  }
   unique(document.gallery.map((group) => group.id), "Gallery section IDs");
   unique(document.gallery.flatMap((group) => group.photos.map((photo) => photo.id)), "Gallery photo IDs");
   unique(document.menuCategories.map((category) => category.id), "Menu section IDs");
@@ -250,5 +313,7 @@ export function toSiteContent(document: ContentDocument): SiteContent {
     gallery: document.gallery.map((group) => ({ ...group, photos: group.photos.map((photo) => (
       { id: photo.id, alt: photo.alt, caption: photo.caption, aspect: photo.aspect, feature: photo.feature,
         src: photo.media ? `/media/${photo.media}` : photo.src })) })),
+    ...(document.copy && { copy: document.copy }),
+    ...(document.contentRu && { contentRu: document.contentRu }),
   };
 }

@@ -1,13 +1,11 @@
+import { copy, type PageCopy } from "@/components/admin/page-editor/fields";
 import { Container } from "@/components/layout/container";
-import { BookCta } from "@/components/ui/book-cta";
-import { CallCta } from "@/components/ui/call-cta";
+import { BookCtaView } from "@/components/ui/book-cta-view";
+import { CallCtaView } from "@/components/ui/call-cta-view";
 import { ChartRose } from "@/components/ui/chart-rose";
-import { CtaLink } from "@/components/ui/cta-link";
-import { getDictionary } from "@/lib/i18n/dictionary";
-import { getLocale } from "@/lib/i18n/get-locale";
+import { CtaLinkView } from "@/components/ui/cta-link-view";
 
-export async function Hero() {
-  const t = getDictionary(await getLocale());
+export function Hero({ t, locale, editable }: PageCopy) {
   return (
     <section className="relative isolate overflow-hidden">
       <div
@@ -21,20 +19,20 @@ export async function Hero() {
         <div className="max-w-3xl">
           <h1 className="font-serif text-5xl leading-display tracking-tight text-ivory sm:text-6xl lg:text-7xl">
             <span className="mb-8 block font-sans text-xs font-semibold uppercase tracking-caps text-gold motion-safe:animate-rise">
-              {t.home.eyebrow}
+              {copy(editable, "home.eyebrow", t.home.eyebrow)}
             </span>
-            {t.home.titleLine1}{" "}
+            {copy(editable, "home.titleLine1", t.home.titleLine1)}{" "}
             <span className="block italic text-gold">
-              {t.home.titleLine2}
+              {copy(editable, "home.titleLine2", t.home.titleLine2)}
             </span>
           </h1>
           <p className="mt-8 max-w-xl text-lg leading-8 text-ivory-muted">
-            {t.home.intro}
+            {copy(editable, "home.intro", t.home.intro)}
           </p>
           <div className="mt-12 flex flex-wrap gap-3">
-            <BookCta />
-            <CallCta variant="secondary" />
-            <CtaLink href="/menu" variant="secondary">{t.cta.seeMenu}</CtaLink>
+            <BookCtaView locale={locale} />
+            <CallCtaView variant="secondary" locale={locale} />
+            <CtaLinkView href="/menu" variant="secondary" locale={locale}>{t.cta.seeMenu}</CtaLinkView>
           </div>
         </div>
       </Container>

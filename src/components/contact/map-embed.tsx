@@ -1,9 +1,9 @@
 import { site } from "@/lib/data/site";
 import { getDictionary } from "@/lib/i18n/dictionary";
-import { getLocale } from "@/lib/i18n/get-locale";
+import type { Locale } from "@/lib/i18n/locales";
 
-export async function MapEmbed() {
-  const t = getDictionary(await getLocale());
+export function MapEmbed({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale);
   return (
     <iframe
       src={site.mapEmbedUrl}

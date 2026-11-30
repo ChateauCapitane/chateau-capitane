@@ -1,20 +1,16 @@
 import Link from "next/link";
 
+import { copy, type PageCopy } from "@/components/admin/page-editor/fields";
 import { Container } from "@/components/layout/container";
-import { CtaLink } from "@/components/ui/cta-link";
+import { CtaLinkView } from "@/components/ui/cta-link-view";
 import { Leader } from "@/components/ui/leader";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { priceRange } from "@/components/private-events/private-events-view";
-import { getDictionary } from "@/lib/i18n/dictionary";
-import { getLocale } from "@/lib/i18n/get-locale";
-import { translateContent } from "@/lib/i18n/dictionary";
+import { priceRange } from "@/components/private-events/private-events-body";
+import type { BanquetTier } from "@/lib/data/private-events";
 import { localePath } from "@/lib/i18n/locales";
-import { getSiteContent } from "@/lib/server/content/content";
 
-export async function PrivateEventsTeaser() {
-  const locale = await getLocale();
-  const t = getDictionary(locale);
-  const tiers = (await getSiteContent()).packages;
+/** Package names and prices are links here; they are edited on the private events page. */
+export function PrivateEventsTeaser({ t, translate, locale, editable, tiers }: PageCopy & { tiers: BanquetTier[] }) {
   const { lowest, highest } = priceRange(tiers);
 
   return (
@@ -22,14 +18,14 @@ export async function PrivateEventsTeaser() {
       <Container className="grid gap-14 py-20 md:grid-cols-12 md:items-center md:py-28">
         <div className="md:col-span-5">
           <SectionHeading
-            eyebrow={t.home.teaser.eyebrow}
+            eyebrow={copy(editable, "home.teaser.eyebrow", t.home.teaser.eyebrow)}
             intro={t.home.teaser.intro(lowest, highest)}
           >
-            {t.home.teaser.title}
+            {copy(editable, "home.teaser.title", t.home.teaser.title)}
           </SectionHeading>
-          <CtaLink href="/private-events" variant="secondary" className="mt-10">
+          <CtaLinkView href="/private-events" variant="secondary" className="mt-10" locale={locale}>
             {t.cta.seeBanquets}
-          </CtaLink>
+          </CtaLinkView>
         </div>
 
         <ul className="md:col-span-6 md:col-start-7">
@@ -39,7 +35,7 @@ export async function PrivateEventsTeaser() {
                 href={localePath(locale, `/private-events#${tier.id}`)}
                 className="flex min-h-12 items-end gap-4 py-2.5 font-serif text-xl text-ivory transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
-                <span>{translateContent(locale, tier.name)}</span>
+                <span>{translate(tier.name)}</span>
                 <Leader />
                 <span className="font-sans text-base tabular-nums">
                   ${tier.pricePerPerson}

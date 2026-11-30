@@ -51,7 +51,7 @@ function refresh(adminHost) {
     "@/lib/server/auth/session": {
       clearSession: async () => calls.push("clear"), endSession: async () => calls.push("end"),
       readTokens: async () => { calls.push("read"); return { refreshToken: undefined }; }, saveSession: async () => calls.push("save") },
-    "@/lib/server/auth/staff-auth": { refreshSession: async () => ({ kind: "unavailable" }), safeAdminPath: () => "/admin",
+    "@/lib/server/auth/staff-auth": { refreshSession: async () => ({ kind: "unavailable" }), safeAdminPath: () => "/admin", adminPrefix: (p) => p.startsWith("/ru/admin") ? "/ru" : "",
       isStaffHost: (host) => !adminHost || host === adminHost },
     "@/lib/server/inquiries/persistence": { getPersistenceConfiguration: () => ({}) },
   });

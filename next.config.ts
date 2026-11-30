@@ -56,14 +56,15 @@ function securityHeaders() {
         { key: "Strict-Transport-Security", value: "max-age=86400" },
       ],
     },
-    {
-      // Matched on the visible path, before the proxy rewrites /admin to /en/admin. It also matches /admin itself.
-      source: "/admin/:path*",
+    // Matched on the visible path, before the proxy rewrites /admin to /en/admin. Each also matches /admin itself.
+    // /ru/admin has the same headers (ADR-0009).
+    ...["/admin/:path*", "/ru/admin/:path*"].map((source) => ({
+      source,
       headers: [
         { key: "Content-Security-Policy", value: adminCsp },
         { key: "Cache-Control", value: "private, no-store" },
       ],
-    },
+    })),
   ];
 }
 
