@@ -22,6 +22,33 @@ Earlier history (B01-B12, SEO, Russian version) is in git (`git log -p -- next.m
   `ui/U1-staff-dashboard`, gates green, code and UI reviews PASS, not committed yet). inKind settings for the owner
   in `docs/manual-checks.md` (rebuilding it in code was rejected: inKind's sign-up connection is unpublished).
   ADR-0008 records the on-page editor; building starts after this commit.
+## 2026-11-26: independent audit by a second AI
+- **What he did:** had Codex (OpenAI) audit the live site and the code with a prompt that gave it none of our earlier
+  conclusions, so it could disagree with them. He also had penetration-test prompts written for Claude and Codex.
+- **His thinking:** approved fixing what the audit proved wrong on the live site, and logging the rest.
+- **Result (agents):** branch `fix/codex-audit`: the privacy notice now states the real retention rules and how the
+  network code works; the phone header fits at 320px in both languages (it scrolled sideways before). Daily cleanup
+  switched on (`RETENTION_ENABLED=1`). Four other findings in BACKLOG.
+
+## 2026-11-26: privacy notice, and no staff logins yet
+- **What he did:** asked for a privacy notice consistent with current law and asked to be questioned for the facts:
+  contact details, how the inKind rewards program uses sign-ups, the revenue threshold for California's CCPA. When
+  the legal name was unknown he asked whether it could be found; it came from New York's public liquor-licence list.
+- **His thinking:** he approved the text to publish. When a live check showed staff invite emails would fail, he
+  decided staff need no login for now instead of rushing an email setup.
+- **Result (agents):** `/privacy` and `/ru/privacy` on `feat/privacy-notice` (SEC-09). The code review checked every
+  claim against the code; two lines were corrected (15-minute security codes, a home-page promise nothing keeps).
+  Email setup (Resend) moved to BACKLOG.
+
+## 2026-11-25: domain bought, full pre-launch verification
+- **What he did:** bought `chateaucapitaine.com` on Cloudflare, choosing the cheapest registrar over buying in Vercel.
+- **His thinking:** before going live he asked for a full verification of the app: safety, the laws a restaurant site
+  falls under, and whether the backend is ready to deploy. He approved fixing the one blocking gap before staff use
+  the site.
+- **Result (agents):** security audit (FAIL, one real gap: the public layout and inkind.js could load on the staff
+  address through a dotted path), readiness review (ready with concerns), axe accessibility scan (0 violations on 11
+  pages). Fixed on `fix/site-domain` with ADR-0007; code and security reviews PASS. Privacy notice and Supabase
+  backups remain open.
 
 ## 2026-11-20: launch accounts checked, no separate staging
 - **What he had done:** set up the Château Capitaine Vercel team on Pro, the Supabase project with every table and

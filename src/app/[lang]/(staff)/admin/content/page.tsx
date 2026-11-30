@@ -60,7 +60,7 @@ export default async function ContentPage({ searchParams }: PageProps<"/[lang]/a
   // The version that was on the website before the latest publish, if it was a saved version.
   const previous = state.publications.slice(1).find((entry) => entry.revision !== live);
   const unpublished = draft && draft.id !== live ? draft : undefined;
-  const message = typeof notice === "string" ? notices[notice] : undefined;
+  const message = typeof notice === "string" && Object.hasOwn(notices, notice) ? notices[notice] : undefined;
   const groups: { id: string; title: string; tiles: { slug: string; icon: IconName; title: string; hint: string }[] }[] = [
     { id: "menu", title: "Menu and hours", tiles: [
       { slug: "hours", icon: "clock", title: "Hours and lunch special", hint: "Opening hours, lunch, policies" },

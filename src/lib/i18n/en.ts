@@ -6,6 +6,9 @@ import type { Locale } from "./locales";
  * through content-ru.ts instead. Functions take the live values (prices, names) so they stay correct
  * when staff edit them. Client components only receive plain strings from their server parents.
  */
+/** A block of the privacy notice: an optional heading, paragraphs and an optional bullet list. `**x**` is bold, `x` in backticks is code. */
+export type PrivacySection = { h?: string; p: string[]; ul?: string[] };
+
 export const en = {
   htmlLang: "en",
   ogLocale: "en_US",
@@ -20,6 +23,7 @@ export const en = {
     about: "About",
     contact: "Contact",
     testimonials: "Testimonials",
+    privacy: "Privacy",
   },
   aria: { main: "Main", mobile: "Mobile", footer: "Footer", openMenu: "Open menu", closeMenu: "Close menu" },
   header: {
@@ -172,6 +176,92 @@ export const en = {
     tellUs: "Tell us directly",
   },
 
+  privacy: {
+    title: "Privacy notice",
+    effectiveLabel: "Effective date:",
+    effective: "November 26, 2026",
+    sections: (c: { address: string; email: string; phone: string; name: string }): PrivacySection[] => [
+      {
+        p: [
+          `This notice explains what information www.chateaucapitaine.com collects, how it is used, and the choices you have. The website is run by Chateau Capitaine Inc., doing business as ${c.name}, ${c.address} ("we", "us").`,
+        ],
+      },
+      {
+        h: "What we collect",
+        p: [
+          "**Nothing you type.** The website has no forms and no guest accounts. To book a table you leave our site for OpenTable; to reach us you call. We do not ask for your name, email, phone number or payment details on this website.",
+          "**Anonymous tap counts.** When you tap \"Book now\" or a \"Call\" button, we add one to a daily count for that button and the page's language (English or Russian). The count holds no information about you or your device.",
+          "**Security records.** To stop spam and attacks, our server turns your network (IP) address into a code made with a secret key, and stores the code instead of the address. The code can't be read back as an address, but someone holding the key could check whether a known address matches it, so the key stays on our server. We keep the code for up to about 15 minutes to limit repeated requests, and with security event counts for up to 30 days. If the code is part of a security incident, that record is kept while the incident is open and for up to 12 months after it is closed. If a network is blocked for abuse, the block record is kept for up to 12 months. We never store your IP address itself in these records.",
+          "**Technical data handled by our hosting provider.** Like every website, our host (Vercel) receives the technical details your browser sends, such as your IP address, browser type and the page requested, in order to deliver the site and protect it. Vercel processes this on our behalf under its own terms.",
+        ],
+      },
+      {
+        h: "Other companies on our pages",
+        p: [
+          "Some features on our pages are provided by other companies. They can collect information directly from your browser under their own privacy policies, and they may be able to recognize your browser across other websites over time:",
+        ],
+        ul: [
+          "**inKind** runs the restaurant's rewards program. Its pop-up on our public pages may invite you to join, and if you do, you give your details to inKind. inKind sets cookies on our site (for example `device_id`, kept for about one year, and `session_id`). inKind does not pass your sign-up details to the restaurant; inKind handles them under its own privacy policy at inkind.com.",
+          "**Google Maps** shows our location on the contact page. Google receives your IP address and browser details when the map loads, along with the fonts the map uses. See Google's privacy policy at policies.google.com.",
+          "**OpenTable** handles every booking. When you tap \"Book now\" you leave our site, and OpenTable's privacy policy applies to anything you give it.",
+        ],
+      },
+      {
+        h: "Cookies",
+        p: [
+          "Our own code sets no cookies on the public pages. The cookies you may see come from inKind (above). A sign-in cookie is used only on our separate staff website. You can block or delete cookies in your browser settings; the menu, hours, call and booking links work without them.",
+        ],
+      },
+      {
+        h: "How we use information",
+        p: [
+          "We use the tap counts to see how often guests tap Book now and Call, by day and language, and the security records to keep the website safe and available. We do not sell personal information, we do not share it for targeted advertising, and we do not disclose it to other companies for their own direct marketing.",
+        ],
+      },
+      {
+        h: "Service providers",
+        p: [
+          "Vercel (website hosting) and Supabase (our database) store and process the information above for us, in the United States. They may use it only to provide their services to us.",
+        ],
+      },
+      {
+        h: "Do Not Track",
+        p: [
+          "Our website does not change its behaviour when your browser sends a Do Not Track or similar signal, because our own code does not track you across websites. The other companies listed above decide for themselves how they respond.",
+        ],
+      },
+      {
+        h: "Children",
+        p: [
+          "This website is for a restaurant and bar and is not directed at children. We do not knowingly collect personal information from anyone under 18.",
+        ],
+      },
+      {
+        h: "Security",
+        p: [
+          "We protect the website with encrypted connections (HTTPS) and limited, monitored access for staff. No website can promise perfect security. If a breach ever affects personal information we hold, we will give the notice the law requires.",
+        ],
+      },
+      {
+        h: "Your choices and requests",
+        p: [
+          `Because the website does not collect your name, email or phone number, we usually hold nothing that identifies you. If you have a question or a request about your information, email **${c.email}** or call **${c.phone}**. For details you gave inKind, Google or OpenTable, contact that company.`,
+        ],
+      },
+      {
+        h: "California residents",
+        p: [
+          "This notice is written to meet the California Online Privacy Protection Act. We do not disclose personal information to third parties for their direct marketing purposes (California Civil Code 1798.83).",
+        ],
+      },
+      {
+        h: "Changes to this notice",
+        p: [
+          "If we change this notice, we will post the new version on this page with a new effective date.",
+        ],
+      },
+    ],
+  },
   notFound: {
     title: "Page not found",
     heading: "This page has moved on",
@@ -197,6 +287,8 @@ export const en = {
     aboutTitle: "Chef Stanley & Our Family Kitchen",
     aboutDescription:
       "Chef Stanley learned to cook from his father, Alik of Chateau De Alik. The story behind the seafood, the banquets, and the Brooklyn dining room.",
+    privacyTitle: "Privacy notice",
+    privacyDescription: "What information this website collects, how it is used and the choices you have.",
     galleryTitle: "Gallery",
     galleryDescription:
       "Photographs of the dining room, the private banquet rooms, and the food at Château Capitaine in Brooklyn.",

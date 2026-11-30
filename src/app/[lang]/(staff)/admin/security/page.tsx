@@ -120,7 +120,7 @@ export default async function SecurityPage({ searchParams }: PageProps<"/[lang]/
   const { notice } = await searchParams;
   const configuration = getPersistenceConfiguration();
   const incidents = configuration ? await readIncidentsAsOwner(configuration, staff, 50) : undefined;
-  const message = typeof notice === "string" ? notices[notice] : undefined;
+  const message = typeof notice === "string" && Object.hasOwn(notices, notice) ? notices[notice] : undefined;
   return (
     <>
       <PageHeader eyebrow="Staff" title="Security" />

@@ -32,6 +32,7 @@ English is served at the site root and Russian under `/ru` (for example `/menu` 
 | `/gallery` | `src/app/[lang]/(site)/gallery/page.tsx` |
 | `/about` | `src/app/[lang]/(site)/about/page.tsx` |
 | `/contact` | `src/app/[lang]/(site)/contact/page.tsx` |
+| `/privacy` | `src/app/[lang]/(site)/privacy/page.tsx` (privacy notice; text from `docs/privacy-notice-draft.md`) |
 | `/testimonials` | `src/app/[lang]/(site)/testimonials/page.tsx` |
 | 404 | `src/app/[lang]/(site)/not-found.tsx` |
 

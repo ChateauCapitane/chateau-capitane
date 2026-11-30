@@ -20,7 +20,7 @@ export function PageHeader({
   return (
     <header className={`max-w-3xl ${className}`}>
       {eyebrow ? <Eyebrow className="mb-5">{eyebrow}</Eyebrow> : null}
-      <h1 className="font-serif text-5xl leading-display tracking-tight text-ivory sm:text-6xl">
+      <h1 className="hyphens-auto break-words font-serif text-5xl leading-display tracking-tight text-ivory sm:text-6xl">
         {title}
       </h1>
       {intro ? (

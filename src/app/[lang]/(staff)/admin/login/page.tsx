@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/[lang]/adm
   return (
     <div className="mx-auto w-full max-w-md border border-gold/25 bg-ink-900 p-6 sm:p-10 md:mt-6">
       <PageHeader eyebrow="Staff" title="Sign in"
-        intro={(typeof reason === "string" && reasons[reason]) || "For invited restaurant staff only."} />
+        intro={(typeof reason === "string" && Object.hasOwn(reasons, reason) && reasons[reason]) || "For invited restaurant staff only."} />
       <div className="mt-10"><LoginForm /></div>
     </div>
   );

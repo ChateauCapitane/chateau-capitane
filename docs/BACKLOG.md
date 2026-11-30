@@ -28,8 +28,8 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
 - Gallery: reordering, new sections, crop control; unused photos are cleaned up by hand; removed photos can linger about 2 hours in caches.
 - Russian: staff can't enter Russian text, so new staff-edited dishes show in English on `/ru` until added to `src/lib/i18n/content-ru.ts`.
 - Lint: unused `eslint-disable` directive at `src/app/apple-icon.tsx:16`.
-- UI audit fixes (2026-11-14, [ui-audit.md](ui-audit.md), report only so far). Suggested order: H1 320px sideways
-  scroll and the RU menu button cut off → (M1+M2 dropped with the contact form, ADR-0006) →
+- UI audit fixes (2026-11-14, [ui-audit.md](ui-audit.md); H1 320px header fixed 2026-11-26, below 375px the header tightens and the RU menu button sits flush with the right edge at 320px). Suggested order:
+  (M1+M2 dropped with the contact form, ADR-0006) →
   M4 staff sign-in shows the public header and a RU link to a 404 → quick wins (L1 404 title, L2 typo, L3 "Позвонить",
   em dashes in EN copy; RU dashes need a rule decision) → L4 image `sizes`. S1-S4 suggestions and an inKind popup check
   on a preview deploy.
@@ -39,10 +39,31 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
   `webhook_bad_signature` in `record.ts`. The DB check constraints and `security_gate` still accept `contact_*`,
   `contact` and `pause_contact`; a stale comment at `api/health/route.ts:8`. `events.packageLabel` / `packageLabel()`
   may be unused. No live database ever ran, so no `pause_contact` rows can exist.
-- Domain (Anthony, 2026-11-16): the site moves to a new domain, `chateaucapitaine.com`, not bought yet. Once it is
-  bought, the release slice sets `site.url` (`src/lib/data/site.ts:29`) to `https://www.chateaucapitaine.com`, and
-  `ADMIN_HOST` to `admin.chateaucapitaine.com` (the staff address). The restaurant's Gmail and Facebook keep their
-  names.
+- Domain `chateaucapitaine.com` (bought 2026-11-25) is on Anthony's personal Cloudflare account; move it to a
+  restaurant-owned account when the site is handed over. Vercel bills 2 Pro seats ($40/month); drop one if unused.
+- Pre-launch audit leftovers (2026-11-25, low): `X-Powered-By` header (`poweredByHeader: false`); HSTS
+  `max-age=86400` without includeSubDomains, raise after the checklist passes; `callRpc`, `recordClick` and the Resend
+  fetch follow redirects (`redirect: "error"`); `session.ts:11-14` comment overstates SameSite=Strict (www and admin
+  are the same site), consider `Cross-Origin-Resource-Policy: same-origin` on `/admin/*`; `/media/<unknown id>` 404s
+  may miss the CDN cache (SEC-03); `/api/*`, `/media/*`, robots and sitemap still answer on the staff host (ADR-0007);
+  the AGENTS.md "first build fails on purpose" note looks stale (`npm audit --omit=dev` 0 on 2026-11-25).
+- Docs out of date (readiness review 2026-11-25): `backend-operations.md` assumes Supabase Pro backups and "no
+  deployment yet"; `.env.example` lacks `HEALTH_TOKEN`, `MONITOR_TOKEN`, `ADMIN_HOST`, `RETENTION_ENABLED`,
+  `SECURITY_ALERT_EMAIL`, `SECURITY_ACTIONS_DISABLED` (Anthony edits it); README has no `RETENTION_ENABLED` row.
+- Staff email links (Chrome check 2026-11-26): Supabase Free sends its default templates (`{{ .ConfirmationURL }}`, no
+  `token_hash`) until custom SMTP is set, so invite and reset links fail on `/admin/confirm`; built-in sender is 2/hour.
+  Anthony (2026-11-26): staff need no login for now. Fix with the Resend task: verify `chateaucapitaine.com` in Resend,
+  Resend as Supabase SMTP, edit both templates, and the security-alert env vars. Vercel "auto-add committers as
+  Developers" ($20/seat) is on.
+- Privacy page (2026-11-26, live with SEC-09): the RU title breaks at a soft hyphen but no hyphen glyph shows in Bodoni Moda at 375px
+  ("конфиден / циальности"); readable. inKind must add `chateaucapitaine.com` (its API refuses the domain, pop-up never shows).
+- Codex audit leftovers (2026-11-26): security cron marks an alert sent before Resend confirms delivery and still
+  returns 200 on failure (fix in the Resend task); a Supabase outage on a cache miss can break home/menu/contact/
+  gallery/banquet pages (only the layout has a fallback); public CSP has no `script-src` (inKind); ADR-0005 credits
+  SameSite=Strict for cross-host protection, but www and admin are same-site (the refresh route's Sec-Fetch-Site
+  check does the work). Privacy notice vendor claims (inKind, US-only processing) rest on owner statements.
+- Accessibility: axe (WCAG 2.2 AA) found 0 violations on 11 live pages EN and RU (2026-11-25). A keyboard and
+  screen-reader pass by hand and an accessibility statement page are still to do (ADA risk is highest in New York).
 - Release: there is no "send a test security alert" button; step 5 of the release checklist waits for a real alert.
 - Owner answers to apply (2026-11-16, from the [launch roadmap](https://claude.ai/artifact/2knxWr3TM1zwZEfhbmiHiJ)):
   lunch $25 (keep); Fri/Sat $100 minimum is per person (keep); pelmeni/vareniki $16 per plate (keep); add the
