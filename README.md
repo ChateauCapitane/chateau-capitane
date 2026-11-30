@@ -36,8 +36,9 @@ English is served at the site root and Russian under `/ru` (for example `/menu` 
 | `/testimonials` | `src/app/[lang]/(site)/testimonials/page.tsx` |
 | 404 | `src/app/[lang]/(site)/not-found.tsx` |
 
-Staff pages (`/admin`) stay English only; `/ru/admin` is a 404. How staff sign in and change the menu, hours and
-photos, in plain steps: [docs/staff-guide.md](docs/staff-guide.md).
+Staff pages are at `/admin` (English) and `/ru/admin` (Russian), on the staff host only. Staff edit every page on a
+live copy of it: click any text or photo, see the change as they type, then **Save and update** publishes it
+(ADR-0008, ADR-0009). Buttons, links, phone, address and the lunch rule stay fixed. In plain steps: [docs/staff-guide.md](docs/staff-guide.md).
 
 The admin dashboard shows the last 6 months of Book now and Call taps (English / Russian). Taps are counted first-party in Supabase, with no cookies or personal data (`src/app/api/track/route.ts`,
 [ADR-0003](docs/decisions/ADR-0003-first-party-click-counts.md)). They are indicative counts, not confirmed bookings or calls.

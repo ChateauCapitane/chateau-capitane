@@ -71,9 +71,19 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
   Brussels sprouts); neighborhood Gravesend; valet parking; nearest subway Q at Neck Rd; delivery via Uber Eats or by
   phone; no happy hour; price range $$$; inKind shows on `/ru` and the owner accepted its terms. Still open: dietary
   dishes, email in schema, ratings, room photos, name spelling, whether inKind works off the final domain.
-- Staff editing (ADR-0008, 2026-11-27), deferred from the first version: Russian editing (staff edit English, a
-  machine-translated Russian draft fills in, checked in Preview; own ADR, free translation service); editable page
-  headings and other copy in `en.ts`/`ru.ts`; undo beyond discarding the draft.
+- Staff editing (ADR-0008/0009, 2026-11-29): undo beyond Restore from history. Editor reviews (low): focus return
+  after Move/Delete, per-field dialog names, a skip-to-Save link, editor UI strings into `en.ts`/`ru.ts` (step 3);
+  no rate limit on `saveDocument`/`uploadPhoto` (staff only; library capped at 500, 4 MB body); empty descriptions
+  and captions have no click target of their own; photo "feature" (wide) toggle; photo alt text not editable as copy.
+  Unchecked: the editor in a browser (needs a staff session), nested-container spacing in the editor.
+- Editor security review (low, 2026-11-29): photos are stored on upload, before Save, so abandoned edits use up the
+  500-photo library (needs a cleanup of unreferenced media or a per-staff upload limit); the client editor imports
+  pure helpers from `src/lib/server/content/document.ts` (no `server-only` there today; move them out of `lib/server`
+  before that file imports anything server-only); `contentRu` keeps entries for renamed dishes.
+- Staff Preview shows the published wording, not a draft's `copy` overrides (Preview is rarely used since Save and
+  update publishes directly).
+- Russian staff area (ADR-0009 step 3), still English: validation messages from `document.ts`, the security
+  page's technique/investigation texts. Sessions signed in before step 3 sign in once more on `/ru/admin`.
 - Staff pages (U1 reviews 2026-11-27, low): Sign out shows on an expired cookie (harmless, pages check access);
   sign-in panel sits high at 1280px; "Staff" appears in the header and as the eyebrow. Unchecked: Sign out after a real
   sign-in, the dashboard "No taps recorded yet." state, CSP errors gone on the live staff host.

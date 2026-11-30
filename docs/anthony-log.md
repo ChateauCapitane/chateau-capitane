@@ -127,3 +127,15 @@ Earlier history (B01-B12, SEO, Russian version) is in git (`git log -p -- next.m
 - **Result (agents):** ADR-0001 (four-session workflow, supersedes the one-session version), ADR-0002 (Next.js 16.4.6
   closes two critical and one high advisory). Rules, commands, reviewers, hooks, `scripts/gate.mjs` and
   `scripts/overseer.mjs` ported from SteamRoller; 12 memories adapted. Not committed yet.
+
+## 2026-11-29: staff edit the real page, in English and Russian
+- **Found:** the approved editor plan (ADR-0008) only covered the menu, banquets and gallery, went through Preview,
+  and left the staff area English only.
+- **His thinking:** the owner should tune wording next to the photos he picks, so every non-button text must be
+  editable on the real page, live as typed, but guests must see nothing until one "Save and update" click. He caught
+  that "live" in the plan could read as the public site changing mid-edit and corrected it before approving. He asked
+  for a Russian staff area, and for the list of what the owner still has to provide.
+- **Result (agents):** ADR-0009; editor on all seven public pages, EN/RU, one-click publish with a check that two
+  staff can't overwrite each other; Russian staff area at `/ru/admin`. Gates green; code, security (Opus) and UI
+  reviews run, findings fixed (including a missing security header on `/ru/admin`). Owner email drafted. Editor not
+  yet seen in a browser: checked live after the merge, as he approved. Not committed yet.

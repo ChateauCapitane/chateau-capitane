@@ -29,37 +29,41 @@ To remove someone: the owner deletes their access line (README, "Revoke"). They 
 3. Too many wrong tries from one network (10 in 15 minutes) pause sign-in for a while. Wait and try again.
 4. When done, click **Sign out**, especially on a shared computer.
 
-The staff pages are English only and are hidden from search engines.
+The staff pages are in English and Russian (switch at the top right) and are hidden from search engines.
 
 ## 3. What you can change, and how
 
-Open **Website content** from the dashboard. Every change is a **draft** first; guests see nothing until you publish.
+Open **Website content** from the dashboard and click the page you want to change: Home, About, Contact, Reviews,
+Menu, Banquets or Gallery. You see the real page, with the header and footer.
 
-**The routine:** click a tile under **Menu and hours**, **Banquet packages** or **Gallery** → change it → save → **Preview draft** → **Publish draft**. The
-website shows the new version from the next page load.
+**The routine:** click any text → type in the box that opens (the page changes as you type) → **Done** → when the
+page looks right, click **Save and update** at the bottom. Guests see the change from the next page load; until you
+click it, nothing changes for them. Leaving with unsaved changes asks you first.
 
-| To change | Section to open | What you can do |
-| --- | --- | --- |
-| Opening hours, lunch special, policies | **Hours, lunch special and dining policies** | Tick the days (consecutive, shown as "Wed to Sun"), set opening and closing times, the lunch price (whole dollars) and the dishes for each course (one per line), and the policy lines under the menu. |
-| Menu dishes and prices | **Menu: (section name)** | Edit a dish's name, description and price in dollars (for example `18` or `2.50`). With no price, fill in **Price note** ("each", "Market price"). Add a dish in an empty row; tick **Remove this dish** to remove one. |
-| Banquet packages | **Banquet: (package name)** | Name, price per person, summary, courses and dishes. |
-| Gallery photos | **Gallery: (section name)** | Replace a photo, add one in an empty row, or tick **Remove this photo from the gallery**. Fill in **Description for screen readers** (what the photo shows), an optional **Caption**, the **Date taken or posted**, and a **Link to the original post** if it came from Instagram. |
+- **English / Russian** switch above the page: in Russian you type the Russian wording, including dish names. Prices,
+  hours and photos are changed in English, because they are the same in both.
+- **Dishes, sections, packages, courses, photos:** the box for an item has **Move up**, **Move down** and **Delete**;
+  the **Add** buttons sit where the new item goes. A new dish needs a price (in dollars, for example `18` or `2.50`)
+  or a price note ("each", "Market price") before it can be saved.
+- **Hours:** first day, last day, opening and closing time.
+- **Photos:** **Add photo** or **Replace photo**, then the date taken (required), an optional link to the original
+  post, and what the photo shows (read aloud to blind visitors). Real photos of the restaurant only.
+- **If someone else saved first**, you get a message to reload the page; your changes are not mixed with theirs.
 
 **Photos:** JPEG, PNG or WebP, at most 3.5 MB, at least 400 pixels on the short side. Aim for 1080 pixels or more so
 it looks sharp. The website resizes and crops it to the slot's shape for you. Use real photos of the restaurant only.
 iPhone photos work when uploaded from the phone. Removed photos can take about 2 hours to disappear everywhere.
 
 **Made a mistake?** Click **Undo last publish** at the top of Website content: the version that was on the website
-before goes back at once. For an older one, look under **Versions** (the live one has a gold border): **Preview**
-looks at it, **Put on website** puts it back at once, and **Edit from this version** starts a new draft from it.
+before goes back at once. For an older one, look under **Versions** (the live one has a gold border): **Put on
+website** puts it back at once, and **Edit from this version** starts from it.
 
 ## 4. What staff cannot change (ask the developer)
 
-- The phone number, the OpenTable "Book now" link and the lunch rule (three courses, beverages not included). These
-  are fixed on purpose.
-- The Russian translations: dishes you add show in English on the Russian pages until the developer adds the Russian
-  name.
-- Page text such as the home page, About and Private Events wording, and adding or reordering whole sections.
+- Buttons and links, the phone number, address, the OpenTable "Book now" link and the lunch rule (three courses,
+  beverages not included). These are fixed on purpose, so a typo can't break calling or booking.
+- Sentences built around a price, name or date (their numbers change through the menu and hours), guest reviews and
+  the privacy notice.
 
 ## 5. Other staff pages
 
