@@ -139,3 +139,11 @@ Earlier history (B01-B12, SEO, Russian version) is in git (`git log -p -- next.m
   staff can't overwrite each other; Russian staff area at `/ru/admin`. Gates green; code, security (Opus) and UI
   reviews run, findings fixed (including a missing security header on `/ru/admin`). Owner email drafted. Editor not
   yet seen in a browser: checked live after the merge, as he approved. Not committed yet.
+
+## 2026-11-30: live editor check finds an Undo bug
+- **Found:** in the live check on the staff site (Anthony signed in, approved one real save and undo), Undo put the
+  old text back on the site, but the editor still showed the undone change, so the next save would have republished it.
+- **His thinking:** approved a real save-and-undo on the live site instead of a no-change save (the button stays off
+  with no changes), and fixing it before any staff get logins.
+- **Result (agents):** the publish step now resets the editor to what is live, with a test that failed before the
+  fix; code and security reviews passed, their two small points fixed. Phone and tablet widths still unchecked.

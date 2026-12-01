@@ -1,16 +1,13 @@
 # NEXT: read this first, then AGENTS.md
 
 Rewrite, do not append. Under 40 lines; history is in git. No merge or push status here (AGENTS.md, Working with Anthony).
-**Updated:** 2026-11-29. Branch `feat/page-editor`, started from `ui/U1-staff-dashboard` (staff area rework, carried along).
+**Updated:** 2026-11-30. Branch `fix/undo-resets-draft`, from `main` (the editor, ADR-0008/0009, is on main).
 **Return gate: away** (`docs/manual-checks.md`).
 
 ## On this branch
-- From `ui/U1-staff-dashboard`: staff pages with their own header, centred sign-in, dashboard rework, ADR-0008 text.
-- ADR-0008 + ADR-0009: staff edit every public page on a live copy of it (EN and RU); "Save and update" publishes in
-  one click; buttons, links, phone, address, lunch rule and privacy notice stay fixed (checked on the server).
-- Staff area in Russian at `/ru/admin` (staff host only), language switch, session cookies on both admin paths,
-  staff CSP and no-store on both paths.
-- Old per-section forms (`/admin/content/[section]`) deleted.
+- Fix found in the live editor check (2026-11-30): after Undo last publish or Put on website, the editor kept the
+  undone version and the next Save and update put it back. Now the editor is reset to what is live; if that fails,
+  staff see "Published. Reload before editing". The site refresh runs first either way.
 
 ## Live (checked 2026-11-26)
 - `www.chateaucapitaine.com` (apex 308 to www), staff only on `admin.chateaucapitaine.com`. Vercel team
@@ -36,4 +33,4 @@ Rewrite, do not append. Under 40 lines; history is in git. No merge or push stat
 
 ## Known, not fixed
 - Every deferred item, risk and open decision is in `docs/BACKLOG.md`.
-- Unchecked: the editor in a browser (item 1), Sign out after a real sign-in, live staff flows, Resend alert email.
+- Unchecked: the editor at phone/tablet widths (item 1), Sign out after a real sign-in, live staff flows, Resend alert email.

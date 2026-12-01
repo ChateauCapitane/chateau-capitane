@@ -76,6 +76,10 @@ The single list of deferred work. Anything a slice skips, an unfixed review find
   no rate limit on `saveDocument`/`uploadPhoto` (staff only; library capped at 500, 4 MB body); empty descriptions
   and captions have no click target of their own; photo "feature" (wide) toggle; photo alt text not editable as copy.
   Unchecked: the editor in a browser (needs a staff session), nested-container spacing in the editor.
+- Undo fix leftovers (live check 2026-11-30, `fix/undo-resets-draft`): each Undo or Put on website adds a copy of the
+  live version to the history, and the content page then says "Draft, not published" although both match (it compares
+  version numbers; publishing it is harmless). If another staff member saves in the same second, the reset is skipped
+  with a "reload" notice. Unchecked live: the editor at phone and tablet widths (Chrome window would not resize).
 - Editor security review (low, 2026-11-29): photos are stored on upload, before Save, so abandoned edits use up the
   500-photo library (needs a cleanup of unreferenced media or a per-staff upload limit); the client editor imports
   pure helpers from `src/lib/server/content/document.ts` (no `server-only` there today; move them out of `lib/server`
