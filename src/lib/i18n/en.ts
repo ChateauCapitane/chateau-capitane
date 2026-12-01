@@ -436,6 +436,7 @@ export const en = {
           saved: "Draft saved. It is not on the website until you publish it.",
           published: "Published. The website shows it from the next page load.",
           restored: "That version is now the draft. Publish it when ready.",
+          "published-draft-stale": "Published. Reload before editing: the editor may still show the older version.",
           stale: "Someone else saved changes first. Nothing was changed; check the draft below.",
           invalid: "That version does not pass the current checks, so it cannot be used. Edit the draft instead.",
           "not-found": "That version no longer exists.",

@@ -107,9 +107,17 @@ export async function publish(form: FormData): Promise<void> {
   try { validateDocument(revision.document); } catch { redirect(`${await staffPrefix()}/admin/content?notice=invalid`); }
   const result = await publishRevision(configuration, staff, id);
   if (result !== "published") redirect(`${await staffPrefix()}/admin/content?notice=${result === "not_found" ? "not-found" : "unavailable"}`);
-  // Every public page that shows content re-renders on its next visit.
+  // Every public page that shows content re-renders on its next visit (before the draft sync, which may fail).
   updateTag(CONTENT_TAG);
-  redirect(`${await staffPrefix()}/admin/content?notice=published`);
+  // The editors open from the draft. Publishing a revision that is not the draft (Undo, Put on website) would leave
+  // an older draft behind, and the next Save and update would silently republish it: make the draft match what is live.
+  let synced = false;
+  try {
+    const state = await getContentState(configuration, staff);
+    synced = !!state && (state.draft?.id === id ||
+      await saveDraft(configuration, staff, state.draft?.id ?? null, validateDocument(revision.document)) === "saved");
+  } catch { /* reported below; the revision is live either way */ }
+  redirect(`${await staffPrefix()}/admin/content?notice=${synced ? "published" : "published-draft-stale"}`);
 }
 
 /** Copies an older revision into a new draft, so editing continues from it. */

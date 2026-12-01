@@ -18,15 +18,15 @@ const { en } = loadSource("src/lib/i18n/en.ts", {});
 const { ru } = loadSource("src/lib/i18n/ru.ts", {});
 class ContentError extends Error {}
 const document = { ok: true };
-const setup = ({ staff = true, saved = "saved", validate = (d) => d, draftId = 7, published = "published", draft = true, readBack = document } = {}) => {
+const setup = ({ staff = true, saved = "saved", validate = (d) => d, draftId = 7, published = "published", draft = true, readBack = document, revision = null } = {}) => {
   const calls = [], published_ = [], tags = [];
   const exports = loadSource("src/app/[lang]/(staff)/admin/content/actions.ts", {
     "next/cache": { updateTag: (t) => tags.push(t) }, "next/headers": { headers: async () => ({}) },
-    "next/navigation": { redirect() { throw new Error("redirect"); } },
+    "next/navigation": { redirect(to) { throw Object.assign(new Error("redirect"), { to }); } },
     "@/lib/i18n/dictionary": { getDictionary: (locale) => locale === "ru" ? ru : en },
     "@/lib/server/auth/session": { staffPrefix: async () => "", requireStaff: async () => { if (!staff) throw new Error("not staff"); return { userId: "u" }; } },
     "@/lib/server/content/content": {
-      CONTENT_TAG: "c", getContentState: async () => ({ draft: draft ? { id: draftId, document: readBack } : null }), getRevision: async () => null,
+      CONTENT_TAG: "c", getContentState: async () => ({ draft: draft ? { id: draftId, document: readBack } : null }), getRevision: async () => revision,
       publishRevision: async (...args) => { published_.push(args); return published; },
       saveDraft: async (...args) => { calls.push(args); return saved; },
     },
@@ -70,6 +70,31 @@ test("saveDocument needs staff, respects the size cap and validation, and maps s
   assert.deepEqual({ ...await failed.exports.saveDocument(3, document) }, { error: "Your changes were saved as a draft but not published. Please try Save and update again.", draft: 7 });
   assert.deepEqual(failed.tags, []);
   assert.match((await setup({ draft: false }).exports.saveDocument(3, document)).error, /not published/);
+});
+
+test("publishing a revision that is not the draft makes the draft match what is live", async () => {
+  const older = { id: 3, document: { v: 3 } };
+  const undo = setup({ draftId: 4, revision: older });
+  const form = new FormData();
+  form.set("revision", "3");
+  await assert.rejects(undo.exports.publish(form), (error) => error.to === "/admin/content?notice=published");
+  assert.equal(undo.published[0][2], 3);
+  // The editor loads the draft: it is now a new draft holding the live document, built on the old draft (base 4).
+  assert.deepEqual(undo.calls.map(([, , base, doc]) => [base, { ...doc }]).map(([base, doc]) => ({ base, doc })), [{ base: 4, doc: { v: 3 } }]);
+  // Publishing the draft itself leaves the draft alone; with no draft at all the new one has no base.
+  const same = setup({ draftId: 3, revision: older });
+  await assert.rejects(same.exports.publish(form));
+  assert.equal(same.calls.length, 0);
+  // A failed draft sync still refreshes the site and says so; an unreachable state does too.
+  for (const options of [{ saved: "stale" }, { saved: "unavailable" }]) {
+    const failed = setup({ draftId: 4, revision: older, ...options });
+    await assert.rejects(failed.exports.publish(form), (error) => error.to === "/admin/content?notice=published-draft-stale");
+    assert.deepEqual(failed.tags, ["c"]);
+  }
+  assert.deepEqual(undo.tags, ["c"]);
+  const none = setup({ draft: false, revision: older });
+  await assert.rejects(none.exports.publish(form));
+  assert.equal(none.calls[0][2], null);
 });
 
 test("uploadPhoto needs staff, a file and a date", async () => {
